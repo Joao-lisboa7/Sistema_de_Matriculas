@@ -1,0 +1,155 @@
+.page {
+  min-height: 100vh;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(33 117 126 / 12%), transparent 34%),
+    #f2f5f8;
+}
+
+.panel {
+  width: min(100%, 820px);
+  margin: 0 auto;
+  padding: clamp(24px, 6vw, 48px);
+  border: 1px solid #e1e8ed;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(34 55 74 / 10%);
+}
+
+.back {
+  color: #27777c;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.eyebrow {
+  margin: 32px 0 8px;
+  color: #27777c;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.panel h1 {
+  margin: 0;
+  color: #172a37;
+  font-size: clamp(28px, 7vw, 38px);
+  letter-spacing: -0.04em;
+}
+
+.intro {
+  margin: 10px 0 28px;
+  color: #697984;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.form {
+  display: grid;
+  gap: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 16px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 7px;
+}
+
+.field label {
+  color: #2b3c47;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid #d5dfe5;
+  border-radius: 8px;
+  color: #172a37;
+  background: #fff;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #27777c;
+}
+
+.field input[aria-invalid="true"],
+.field select[aria-invalid="true"] {
+  border-color: #bb3944;
+}
+
+.fieldError {
+  color: #a52d38;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.requiredNote {
+  margin: 0;
+  color: #84919a;
+  font-size: 12px;
+}
+
+.form button {
+  min-height: 46px;
+  border: 0;
+  border-radius: 8px;
+  color: #fff;
+  background: #176f76;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.form button:hover:not(:disabled) {
+  background: #125c63;
+}
+
+.form button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.error,
+.success {
+  margin: 0 0 20px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  color: #8d2630;
+  background: #fff0f0;
+}
+
+.success {
+  color: #176348;
+  background: #eaf7f0;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 16px 12px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
