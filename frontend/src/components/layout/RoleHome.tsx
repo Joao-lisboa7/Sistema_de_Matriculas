@@ -1,0 +1,26 @@
+import type { Papel } from '../../types/auth'
+import { Link } from 'react-router'
+import styles from './RoleHome.module.css'
+
+const areaNames: Record<Papel, string> = {
+  ALUNO: 'Área do aluno',
+  PROFESSOR: 'Área do professor',
+  SECRETARIA: 'Área da secretaria',
+}
+
+export function RoleHome({ papel }: { papel: Papel }) {
+  return (
+    <main className={styles.page}>
+      <section className={styles.content}>
+        <span className={styles.kicker}>SISTEMA DE MATRÍCULAS</span>
+        <h1>{areaNames[papel]}</h1>
+        <p>Bem-vindo ao portal. As funcionalidades desta área serão disponibilizadas aqui.</p>
+        {papel === 'SECRETARIA' && (
+          <Link className={styles.action} to="/secretaria/usuarios/novo">
+            Cadastrar usuário
+          </Link>
+        )}
+      </section>
+    </main>
+  )
+}
