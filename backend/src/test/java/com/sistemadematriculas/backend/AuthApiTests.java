@@ -1,0 +1,183 @@
+package com.sistemadematriculas.backend;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.cookie;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.sistemadematriculas.backend.auth.enums.Papel;
+import com.sistemadematriculas.backend.auth.model.Usuario;
+import com.sistemadematriculas.backend.infra.SecurityConfig;
+import com.sistemadematriculas.backend.usuario.dto.CriarUsuarioRequest;
+import com.sistemadematriculas.backend.usuario.dto.UsuarioResponse;
+import com.sistemadematriculas.backend.usuario.service.UsuarioService;
+import jakarta.servlet.http.Cookie;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.AuthorityUtils;
+import org.springframework.mock.web.MockHttpSession;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.web.server.ResponseStatusException;
+
+@WebMvcTest
+@Import(SecurityConfig.class)
+class AuthApiTests {
+
+    private static final String CSRF_TOKEN = "test-csrf-token";
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private AuthenticationManager authenticationManager;
+
+    @MockitoBean
+    private UsuarioService usuarioService;
+
+    private Usuario secretaria;
+
+    @BeforeEach
+    void setUp() {
+        secretaria = new Usuario("id-1", "secretaria", "Secretaria", "sec@example.test", Papel.SECRETARIA, "hash");
+    }
+
+    @Test
+    void loginComCredenciaisValidasRetornaUsuarioESessao() throws Exception {
+        when(authenticationManager.authenticate(any()))
+                .thenReturn(UsernamePasswordAuthenticationToken.authenticated(
+                        "secretaria", null, AuthorityUtils.createAuthorityList("ROLE_SECRETARIA")));
+        when(usuarioService.buscarPorLogin("secretaria")).thenReturn(secretaria);
+
+        MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"login":"secretaria","senha":"correta"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value("id-1"))
+                .andExpect(jsonPath("$.nome").value("Secretaria"))
+                .andExpect(jsonPath("$.papel").value("SECRETARIA"))
+                .andExpect(jsonPath("$.senhaHash").doesNotExist())
+                .andReturn();
+
+        mockMvc.perform(get("/api/auth/me")
+                        .session((MockHttpSession) loginResult.getRequest().getSession(false)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.login").value("secretaria"));
+    }
+
+    @Test
+    void credenciaisInvalidasRetornam401Generico() throws Exception {
+        when(authenticationManager.authenticate(any())).thenThrow(new BadCredentialsException("invalid"));
+
+        mockMvc.perform(post("/api/auth/login")
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"login":"ausente","senha":"incorreta"}
+                                """))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.mensagem").value("Usuário ou senha inválidos."));
+    }
+
+    @Test
+    void meSemSessaoRetorna401EEmiteCookieCsrf() throws Exception {
+        mockMvc.perform(get("/api/auth/me"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(cookie().exists("XSRF-TOKEN"));
+    }
+
+    @Test
+    void meAutenticadoRetornaDadosDoUsuario() throws Exception {
+        when(usuarioService.buscarPorLogin("secretaria")).thenReturn(secretaria);
+
+        mockMvc.perform(get("/api/auth/me").with(user("secretaria").roles("SECRETARIA")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.login").value("secretaria"))
+                .andExpect(jsonPath("$.nome").value("Secretaria"))
+                .andExpect(jsonPath("$.papel").value("SECRETARIA"));
+    }
+
+    @Test
+    void cadastroExigeSecretaria() throws Exception {
+        String body = """
+                {"login":"aluno1","nome":"Aluno","email":"aluno@example.test","papel":"ALUNO","senha":"senha"}
+                """;
+
+        mockMvc.perform(post("/api/usuarios")
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.mensagem").exists());
+
+        mockMvc.perform(post("/api/usuarios")
+                        .with(user("professor").roles("PROFESSOR"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.mensagem").value("Acesso não permitido."));
+    }
+
+    @Test
+    void secretariaPodeCadastrarUsuarioSemExporSenha() throws Exception {
+        when(usuarioService.criar(any(CriarUsuarioRequest.class)))
+                .thenReturn(new UsuarioResponse("id-2", "aluno1", "Aluno", "aluno@example.test", Papel.ALUNO));
+
+        mockMvc.perform(post("/api/usuarios")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"login":"aluno1","nome":"Aluno","email":"aluno@example.test","papel":"ALUNO","senha":"segredo"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value("id-2"))
+                .andExpect(jsonPath("$.papel").value("ALUNO"))
+                .andExpect(jsonPath("$.senha").doesNotExist())
+                .andExpect(jsonPath("$.senhaHash").doesNotExist());
+    }
+
+    @Test
+    void loginDuplicadoRetorna409() throws Exception {
+        when(usuarioService.criar(any(CriarUsuarioRequest.class)))
+                .thenThrow(new ResponseStatusException(
+                        HttpStatus.CONFLICT, "Já existe um usuário com esse login."));
+
+        mockMvc.perform(post("/api/usuarios")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"login":"aluno1","nome":"Aluno","email":"aluno@example.test","papel":"ALUNO","senha":"segredo"}
+                                """))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.mensagem").value("Já existe um usuário com esse login."));
+    }
+
+    private Cookie csrfCookie() {
+        return new Cookie("XSRF-TOKEN", CSRF_TOKEN);
+    }
+}
