@@ -1,0 +1,204 @@
+.page {
+  min-height: 100vh;
+  padding: clamp(18px, 4vw, 40px);
+}
+
+.panel {
+  width: min(100%, 920px);
+  margin: 0 auto;
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-text) 7%, transparent);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.panel h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: clamp(28px, 6vw, 38px);
+}
+
+.intro {
+  margin: 10px 0 28px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.form {
+  display: grid;
+  gap: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 7px;
+}
+
+.field label,
+.details dt {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 11px;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 6px;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+
+.field input:focus {
+  border-color: var(--color-accent);
+}
+
+.field input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.fieldError {
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+.passwordFields {
+  min-width: 0;
+  margin: 0;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface-muted);
+}
+
+.passwordFields legend {
+  padding: 0 6px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.submit {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 6px;
+  color: var(--color-surface);
+  background: var(--color-primary);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.submit:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+
+.submit:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.readOnly {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-border);
+}
+
+.readOnly h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 20px;
+}
+
+.notice,
+.error,
+.success {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.notice {
+  color: var(--color-warning);
+  background: var(--color-surface-muted);
+}
+
+.error {
+  color: var(--color-danger);
+  background: var(--color-primary-soft);
+}
+
+.success {
+  color: var(--color-success);
+  background: var(--color-surface-muted);
+}
+
+.notice svg,
+.error svg,
+.success svg {
+  flex: 0 0 auto;
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 0;
+}
+
+.details div {
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+}
+
+.details dt {
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.details dd {
+  overflow-wrap: anywhere;
+  margin: 4px 0 0;
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 14px 10px;
+  }
+
+  .grid,
+  .details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
