@@ -28,11 +28,13 @@ function csrfToken() {
   return cookie ? decodeURIComponent(cookie.slice('XSRF-TOKEN='.length)) : null
 }
 
-async function request<T>(path: string, method: 'GET' | 'POST', body?: unknown): Promise<T> {
+type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+
+async function request<T>(path: string, method: HttpMethod, body?: unknown): Promise<T> {
   const headers = new Headers()
   if (body !== undefined) headers.set('Content-Type', 'application/json')
 
-  if (method === 'POST') {
+  if (method !== 'GET') {
     const token = csrfToken()
     if (!token) {
       throw new ApiError(0, { mensagem: 'O token de segurança CSRF não está disponível.' })
@@ -86,5 +88,14 @@ export const api = {
   },
   post<T>(path: string, body?: unknown) {
     return request<T>(path, 'POST', body)
+  },
+  put<T>(path: string, body: unknown) {
+    return request<T>(path, 'PUT', body)
+  },
+  patch<T>(path: string, body: unknown) {
+    return request<T>(path, 'PATCH', body)
+  },
+  delete<T = void>(path: string) {
+    return request<T>(path, 'DELETE')
   },
 }

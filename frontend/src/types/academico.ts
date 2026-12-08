@@ -1,0 +1,42 @@
+export interface Curso {
+  id: string
+  nome: string
+  numeroCreditos: number
+}
+
+export interface CursoRequest {
+  nome: string
+  numeroCreditos: number
+}
+
+export interface Disciplina {
+  id: string
+  codigo: string
+  nome: string
+  creditos: number
+  cursoId: string
+  situacao: string
+}
+
+export interface DisciplinaRequest {
+  codigo: string
+  nome: string
+  creditos: number
+  cursoId: string
+}
+
+export interface Semestre {
+  id: string
+  ano: number
+  periodo: number
+  disciplinaIds: string[]
+}
+
+export interface SemestreCreateRequest {
+  ano: number
+  periodo: number
+}
+
+export interface CurriculoRequest {
+  disciplinaIds: string[]
+}

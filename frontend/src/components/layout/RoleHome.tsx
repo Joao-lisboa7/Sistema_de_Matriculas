@@ -16,9 +16,12 @@ export function RoleHome({ papel }: { papel: Papel }) {
         <h1>{areaNames[papel]}</h1>
         <p>Bem-vindo ao portal. As funcionalidades desta área serão disponibilizadas aqui.</p>
         {papel === 'SECRETARIA' && (
-          <Link className={styles.action} to="/secretaria/usuarios/novo">
-            Cadastrar usuário
-          </Link>
+          <nav className={styles.actions} aria-label="Gestão da secretaria">
+            <Link className={styles.action} to="/secretaria/cursos">Cursos</Link>
+            <Link className={styles.action} to="/secretaria/disciplinas">Disciplinas</Link>
+            <Link className={styles.action} to="/secretaria/semestres">Semestres e currículo</Link>
+            <Link className={styles.action} to="/secretaria/usuarios">Usuários</Link>
+          </nav>
         )}
       </section>
     </main>

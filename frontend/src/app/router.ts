@@ -36,6 +36,32 @@ export function createAppRoutes(): RouteObject[] {
             ...(papel === 'SECRETARIA'
               ? [
                   {
+                    path: 'secretaria/cursos',
+                    lazy: async () => ({
+                      Component: (await import('../features/cursos/CursosPage')).CursosPage,
+                    }),
+                  },
+                  {
+                    path: 'secretaria/disciplinas',
+                    lazy: async () => ({
+                      Component: (
+                        await import('../features/disciplinas/DisciplinasPage')
+                      ).DisciplinasPage,
+                    }),
+                  },
+                  {
+                    path: 'secretaria/usuarios',
+                    lazy: async () => ({
+                      Component: (await import('../features/usuarios/UsuariosPage')).UsuariosPage,
+                    }),
+                  },
+                  {
+                    path: 'secretaria/semestres',
+                    lazy: async () => ({
+                      Component: (await import('../features/semestres/SemestresPage')).SemestresPage,
+                    }),
+                  },
+                  {
                     path: 'secretaria/usuarios/novo',
                     lazy: async () => ({
                       Component: (

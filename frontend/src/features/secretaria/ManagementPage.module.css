@@ -1,0 +1,256 @@
+.page {
+  min-height: 100vh;
+  padding: 28px 20px;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(33 117 126 / 12%), transparent 34%),
+    #f2f5f8;
+}
+
+.panel {
+  width: min(100%, 1080px);
+  margin: 0 auto;
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid #e1e8ed;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(34 55 74 / 10%);
+}
+
+.back {
+  color: #27777c;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.eyebrow {
+  margin: 28px 0 8px;
+  color: #27777c;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.title {
+  margin: 0;
+  color: #172a37;
+  font-size: clamp(28px, 6vw, 38px);
+  letter-spacing: -0.04em;
+}
+
+.intro {
+  margin: 10px 0 26px;
+  color: #697984;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.sectionTitle {
+  margin: 30px 0 14px;
+  color: #203544;
+  font-size: 18px;
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid #e1e8ed;
+  border-radius: 12px;
+  background: #fbfcfd;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 7px;
+}
+
+.field label {
+  color: #2b3c47;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #d5dfe5;
+  border-radius: 8px;
+  color: #172a37;
+  background: #fff;
+}
+
+.field input:focus,
+.field select:focus {
+  border-color: #27777c;
+}
+
+.fieldError {
+  color: #a52d38;
+  font-size: 12px;
+}
+
+.button,
+.secondaryButton,
+.dangerButton {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button {
+  color: #fff;
+  background: #176f76;
+}
+
+.button:hover:not(:disabled) {
+  background: #125c63;
+}
+
+.secondaryButton {
+  color: #234351;
+  background: #e8eef1;
+}
+
+.dangerButton {
+  color: #8d2630;
+  background: #fff0f0;
+}
+
+.button:disabled,
+.secondaryButton:disabled,
+.dangerButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.error,
+.success,
+.muted {
+  margin: 16px 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #8d2630;
+  background: #fff0f0;
+}
+
+.success {
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #176348;
+  background: #eaf7f0;
+}
+
+.muted {
+  color: #697984;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e1e8ed;
+  border-radius: 10px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.table th,
+.table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid #e8edf0;
+  vertical-align: middle;
+}
+
+.table th {
+  color: #526671;
+  background: #f7f9fa;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table td:last-child {
+  min-width: 160px;
+}
+
+.statusActive {
+  color: #176348;
+  font-weight: 700;
+}
+
+.statusInactive {
+  color: #8d2630;
+  font-weight: 700;
+}
+
+.checkList {
+  display: grid;
+  max-height: 260px;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid #d5dfe5;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.checkItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: #2b3c47;
+  font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .page {
+    padding: 14px 10px;
+  }
+
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .table th,
+  .table td {
+    padding: 10px;
+  }
+}

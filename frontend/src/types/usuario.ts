@@ -19,3 +19,13 @@ export interface UsuarioCreated {
   email: string
   papel: Papel
 }
+
+export interface Usuario extends UsuarioCreated {
+  ativo: boolean
+  matricula?: string
+  curso?: string
+  departamento?: string
+  cargo?: string
+}
+
+export type UsuarioUpdateRequest = Omit<UsuarioCreateRequest, 'senha'>
