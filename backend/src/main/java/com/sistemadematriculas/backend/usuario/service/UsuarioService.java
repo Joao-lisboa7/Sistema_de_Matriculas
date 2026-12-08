@@ -1,7 +1,10 @@
 package com.sistemadematriculas.backend.usuario.service;
 
 import com.sistemadematriculas.backend.auth.model.Usuario;
+import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.repository.UsuarioRepository;
+import com.sistemadematriculas.backend.curso.model.Curso;
+import com.sistemadematriculas.backend.curso.repository.CursoRepository;
 import com.sistemadematriculas.backend.usuario.dto.AlterarSenhaUsuarioRequest;
 import com.sistemadematriculas.backend.usuario.dto.AtualizarStatusUsuarioRequest;
 import com.sistemadematriculas.backend.usuario.dto.AtualizarUsuarioRequest;
@@ -20,10 +23,13 @@ import org.springframework.web.server.ResponseStatusException;
 public class UsuarioService {
 
     private final UsuarioRepository usuarioRepository;
+    private final CursoRepository cursoRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public UsuarioService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
+    public UsuarioService(
+            UsuarioRepository usuarioRepository, CursoRepository cursoRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
+        this.cursoRepository = cursoRepository;
         this.passwordEncoder = passwordEncoder;
     }
 
@@ -44,7 +50,7 @@ public class UsuarioService {
         usuario.setPapel(request.papel());
         usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
         usuario.setMatricula(request.matricula());
-        usuario.setCurso(request.curso());
+        aplicarCurso(usuario, request.papel(), request.cursoId(), request.curso(), true);
         usuario.setDepartamento(request.departamento());
         usuario.setCargo(request.cargo());
 
@@ -72,7 +78,8 @@ public class UsuarioService {
         usuario.setEmail(request.email());
         usuario.setPapel(request.papel());
         usuario.setMatricula(request.matricula());
-        usuario.setCurso(request.curso());
+        String cursoId = request.cursoId() == null ? usuario.getCursoId() : request.cursoId();
+        aplicarCurso(usuario, request.papel(), cursoId, request.curso(), false);
         usuario.setDepartamento(request.departamento());
         usuario.setCargo(request.cargo());
 
@@ -100,6 +107,28 @@ public class UsuarioService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
     }
 
+    private void aplicarCurso(Usuario usuario, Papel papel, String cursoId, String cursoTexto, boolean novo) {
+        if (papel != Papel.ALUNO) {
+            usuario.setCursoId(null);
+            usuario.setCurso(cursoTexto);
+            return;
+        }
+
+        if (cursoId == null || cursoId.isBlank()) {
+            if (novo) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Aluno deve estar associado a um curso.");
+            }
+            usuario.setCursoId(null);
+            usuario.setCurso(cursoTexto);
+            return;
+        }
+
+        Curso curso = cursoRepository.findById(cursoId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Curso não encontrado."));
+        usuario.setCursoId(curso.getId());
+        usuario.setCurso(curso.getNome());
+    }
+
     private ResponseStatusException loginEmUso() {
         return new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com esse login.");
     }
@@ -117,6 +146,7 @@ public class UsuarioService {
                 usuario.getPapel(),
                 usuario.isAtivo(),
                 usuario.getMatricula(),
+                usuario.getCursoId(),
                 usuario.getCurso(),
                 usuario.getDepartamento(),
                 usuario.getCargo());

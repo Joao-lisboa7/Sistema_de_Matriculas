@@ -113,15 +113,20 @@ class Fase2AServiceTests {
     void edicaoDeUsuarioPreservaHashESenhaNovaEArmazenadaComBcrypt() {
         UsuarioRepository usuarios = mock(UsuarioRepository.class);
         BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
-        UsuarioService service = new UsuarioService(usuarios, encoder);
+        CursoRepository cursos = mock(CursoRepository.class);
+        when(cursos.findById("curso-1")).thenReturn(Optional.of(new Curso("curso-1", "Computação", 120)));
+        UsuarioService service = new UsuarioService(usuarios, cursos, encoder);
         Usuario usuario = new Usuario("user-1", "aluno", "Aluno", "aluno@example.test", Papel.ALUNO, encoder.encode("antiga"));
+        usuario.setCursoId("curso-1");
+        usuario.setCurso("Computação");
         when(usuarios.findById("user-1")).thenReturn(Optional.of(usuario));
         when(usuarios.existsByLoginAndIdNot("aluno", "user-1")).thenReturn(false);
         when(usuarios.save(any(Usuario.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         service.atualizar("user-1", new AtualizarUsuarioRequest(
-                "aluno", "Nome Atualizado", "aluno@example.test", Papel.ALUNO, "2026001", "curso-1", null, null));
+                "aluno", "Nome Atualizado", "aluno@example.test", Papel.ALUNO, "2026001", null, "texto ignorado", null, null));
         assertTrue(encoder.matches("antiga", usuario.getSenhaHash()));
+        assertEquals("Computação", usuario.getCurso());
 
         service.alterarSenha("user-1", new AlterarSenhaUsuarioRequest("nova-senha"));
         assertTrue(encoder.matches("nova-senha", usuario.getSenhaHash()));

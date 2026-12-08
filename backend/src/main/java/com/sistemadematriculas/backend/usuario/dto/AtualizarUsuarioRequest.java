@@ -11,6 +11,7 @@ public record AtualizarUsuarioRequest(
         @NotBlank(message = "Campo obrigatório.") @Email(message = "E-mail inválido.") String email,
         @NotNull(message = "Campo obrigatório.") Papel papel,
         String matricula,
+        String cursoId,
         String curso,
         String departamento,
         String cargo) {

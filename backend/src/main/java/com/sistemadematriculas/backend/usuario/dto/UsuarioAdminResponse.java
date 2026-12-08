@@ -12,6 +12,7 @@ public record UsuarioAdminResponse(
         Papel papel,
         boolean ativo,
         String matricula,
+        String cursoId,
         String curso,
         String departamento,
         String cargo) {

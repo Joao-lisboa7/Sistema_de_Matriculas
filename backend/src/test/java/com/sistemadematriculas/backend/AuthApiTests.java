@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;
+import com.sistemadematriculas.backend.aluno.dto.DisciplinaOfertadaResponse;
+import com.sistemadematriculas.backend.aluno.service.DisciplinaOfertadaService;
 import com.sistemadematriculas.backend.curso.service.CursoService;
 import com.sistemadematriculas.backend.disciplina.service.DisciplinaService;
 import com.sistemadematriculas.backend.infra.SecurityConfig;
@@ -65,6 +67,9 @@ class AuthApiTests {
 
     @MockitoBean
     private PeriodoMatriculaService periodoMatriculaService;
+
+    @MockitoBean
+    private DisciplinaOfertadaService disciplinaOfertadaService;
 
     private Usuario secretaria;
 
@@ -269,6 +274,26 @@ class AuthApiTests {
                 .andExpect(jsonPath("$.dataInicio").value("2026-03-01"))
                 .andExpect(jsonPath("$.dataFim").value("2026-03-10"))
                 .andExpect(jsonPath("$.aberto").value(false));
+    }
+
+    @Test
+    void ofertaDeDisciplinasExigeAlunoEUsaAlunoAutenticado() throws Exception {
+        mockMvc.perform(get("/api/aluno/disciplinas-ofertadas"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/aluno/disciplinas-ofertadas")
+                        .with(user("professor").roles("PROFESSOR")))
+                .andExpect(status().isForbidden());
+
+        when(disciplinaOfertadaService.listar("aluno"))
+                .thenReturn(java.util.List.of(new DisciplinaOfertadaResponse(
+                        "semestre-1", 2026, 1, "disc-1", "CS101", "Fundamentos", 4,
+                        59, DisciplinaOfertadaResponse.TipoOferta.OBRIGATORIA, false)));
+        mockMvc.perform(get("/api/aluno/disciplinas-ofertadas")
+                        .with(user("aluno").roles("ALUNO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].semestreId").value("semestre-1"))
+                .andExpect(jsonPath("$[0].tipo").value("OBRIGATORIA"));
+        org.mockito.Mockito.verify(disciplinaOfertadaService).listar("aluno");
     }
 
     private Cookie csrfCookie() {

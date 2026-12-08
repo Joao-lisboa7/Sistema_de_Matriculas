@@ -19,6 +19,7 @@ public class Usuario {
     private Papel papel;
     private String senhaHash;
     private String matricula;
+    private String cursoId;
     private String curso;
     private String departamento;
     private String cargo;
@@ -102,6 +103,14 @@ public class Usuario {
 
     public String getCurso() {
         return curso;
+    }
+
+    public String getCursoId() {
+        return cursoId;
+    }
+
+    public void setCursoId(String cursoId) {
+        this.cursoId = cursoId;
     }
 
     public void setCurso(String curso) {

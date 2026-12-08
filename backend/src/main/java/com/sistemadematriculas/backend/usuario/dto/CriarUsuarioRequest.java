@@ -12,6 +12,7 @@ public record CriarUsuarioRequest(
         @NotNull(message = "Campo obrigatório.") Papel papel,
         @NotBlank(message = "Campo obrigatório.") String senha,
         String matricula,
+        String cursoId,
         String curso,
         String departamento,
         String cargo) {

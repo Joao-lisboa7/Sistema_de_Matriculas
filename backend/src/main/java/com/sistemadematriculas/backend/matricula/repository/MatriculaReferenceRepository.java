@@ -18,4 +18,14 @@ public class MatriculaReferenceRepository {
         Query query = Query.query(Criteria.where("disciplinaId").is(disciplinaId)).limit(1);
         return mongoTemplate.exists(query, "matriculas");
     }
+
+    public long contarAtivas(String disciplinaId, String semestreId) {
+        Query query = Query.query(Criteria.where("disciplinaId")
+                .is(disciplinaId)
+                .and("semestreId")
+                .is(semestreId)
+                .and("situacao")
+                .is("ATIVA"));
+        return mongoTemplate.count(query, "matriculas");
+    }
 }
