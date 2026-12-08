@@ -25,5 +25,7 @@ export function useAsync() {
     }
   }, [])
 
-  return { loading, error, run }
+  const clearError = useCallback(() => setError(null), [])
+
+  return { loading, error, run, clearError }
 }

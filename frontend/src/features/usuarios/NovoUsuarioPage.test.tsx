@@ -47,6 +47,7 @@ async function fillRequiredFields() {
   await screen.findByRole('option', { name: 'Engenharia' })
   fireEvent.change(await screen.findByLabelText('Curso *'), { target: { value: 'curso-1' } })
   fireEvent.change(screen.getByLabelText('Senha *'), { target: { value: 'senha-segura' } })
+  fireEvent.change(screen.getByLabelText('Matrícula *'), { target: { value: '2026001' } })
 }
 
 describe('cadastro de usuário pela secretaria', () => {
@@ -70,7 +71,6 @@ describe('cadastro de usuário pela secretaria', () => {
     )
     openRegistrationAs()
     await fillRequiredFields()
-    fireEvent.change(screen.getByLabelText('Matrícula'), { target: { value: '2026001' } })
     fireEvent.click(screen.getByRole('button', { name: 'Cadastrar usuário' }))
 
     expect(await screen.findByRole('status')).toHaveTextContent(
@@ -127,5 +127,74 @@ describe('cadastro de usuário pela secretaria', () => {
 
     expect(await screen.findByRole('heading', { name: 'Área do aluno' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/aluno')
+  })
+
+  it('renderiza somente os campos do papel e limpa campos específicos ao trocar', async () => {
+    openRegistrationAs()
+
+    expect(await screen.findByLabelText('Papel *')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Matrícula *')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Curso *')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Departamento *')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Cargo')).not.toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Papel *'), { target: { value: 'ALUNO' } })
+    fireEvent.change(await screen.findByLabelText('Matrícula *'), {
+      target: { value: '2026001' },
+    })
+    fireEvent.change(await screen.findByLabelText('Curso *'), {
+      target: { value: 'curso-1' },
+    })
+    fireEvent.change(screen.getByLabelText('Nome *'), { target: { value: 'Nome preservado' } })
+
+    fireEvent.change(screen.getByLabelText('Papel *'), { target: { value: 'PROFESSOR' } })
+
+    expect(await screen.findByLabelText('Departamento *')).toBeInTheDocument()
+    expect(screen.queryByLabelText('Matrícula *')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Curso *')).not.toBeInTheDocument()
+    expect(screen.queryByLabelText('Cargo')).not.toBeInTheDocument()
+    expect(screen.getByLabelText('Nome *')).toHaveValue('Nome preservado')
+  })
+
+  it('para PROFESSOR envia somente os campos específicos de professor', async () => {
+    let submitted: UsuarioCreateRequest | undefined
+    server.use(
+      http.post('/api/usuarios', async ({ request }) => {
+        submitted = (await request.json()) as UsuarioCreateRequest
+        return HttpResponse.json({
+          id: 'prof-id',
+          login: 'novo.professor',
+          nome: 'Novo Professor',
+          email: 'professor@example.edu',
+          papel: 'PROFESSOR',
+        }, { status: 201 })
+      }),
+    )
+    openRegistrationAs()
+    fireEvent.change(await screen.findByLabelText('Papel *'), {
+      target: { value: 'PROFESSOR' },
+    })
+    fireEvent.change(screen.getByLabelText('Nome *'), { target: { value: 'Novo Professor' } })
+    fireEvent.change(screen.getByLabelText('Login *'), {
+      target: { value: 'novo.professor' },
+    })
+    fireEvent.change(screen.getByLabelText('E-mail *'), {
+      target: { value: 'professor@example.edu' },
+    })
+    fireEvent.change(screen.getByLabelText('Senha *'), { target: { value: 'senha' } })
+    fireEvent.change(screen.getByLabelText('Departamento *'), {
+      target: { value: 'Ciências' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Cadastrar usuário' }))
+
+    await screen.findByRole('status')
+    expect(submitted).toEqual({
+      login: 'novo.professor',
+      nome: 'Novo Professor',
+      email: 'professor@example.edu',
+      papel: 'PROFESSOR',
+      senha: 'senha',
+      departamento: 'Ciências',
+    })
   })
 })
