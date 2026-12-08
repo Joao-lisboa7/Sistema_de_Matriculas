@@ -14,6 +14,9 @@ import com.sistemadematriculas.backend.auth.model.Usuario;
 import com.sistemadematriculas.backend.curso.service.CursoService;
 import com.sistemadematriculas.backend.disciplina.service.DisciplinaService;
 import com.sistemadematriculas.backend.infra.SecurityConfig;
+import com.sistemadematriculas.backend.periodo.dto.CriarPeriodoMatriculaRequest;
+import com.sistemadematriculas.backend.periodo.dto.PeriodoMatriculaResponse;
+import com.sistemadematriculas.backend.periodo.service.PeriodoMatriculaService;
 import com.sistemadematriculas.backend.semestre.service.SemestreService;
 import com.sistemadematriculas.backend.usuario.dto.CriarUsuarioRequest;
 import com.sistemadematriculas.backend.usuario.dto.UsuarioResponse;
@@ -59,6 +62,9 @@ class AuthApiTests {
 
     @MockitoBean
     private SemestreService semestreService;
+
+    @MockitoBean
+    private PeriodoMatriculaService periodoMatriculaService;
 
     private Usuario secretaria;
 
@@ -213,6 +219,56 @@ class AuthApiTests {
                         .content("{\"nome\":\"Computação\",\"numeroCreditos\":120}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value("curso-1"));
+    }
+
+    @Test
+    void periodoMatriculaExigeSecretariaEProtegeAberturaComCsrf() throws Exception {
+        mockMvc.perform(get("/api/periodos-matricula"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/periodos-matricula").with(user("professor").roles("PROFESSOR")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/periodos-matricula/periodo-1/abrir")
+                        .with(user("secretaria").roles("SECRETARIA")))
+                .andExpect(status().isForbidden());
+
+        when(periodoMatriculaService.abrir("periodo-1")).thenReturn(new PeriodoMatriculaResponse(
+                "periodo-1",
+                "semestre-1",
+                java.time.LocalDate.parse("2026-03-01"),
+                java.time.LocalDate.parse("2026-03-10"),
+                true));
+        mockMvc.perform(post("/api/periodos-matricula/periodo-1/abrir")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.aberto").value(true));
+    }
+
+    @Test
+    void secretariaCadastraPeriodoComDatasIsoEIniciaFechado() throws Exception {
+        when(periodoMatriculaService.criar(any(CriarPeriodoMatriculaRequest.class)))
+                .thenReturn(new PeriodoMatriculaResponse(
+                        "periodo-1",
+                        "semestre-1",
+                        java.time.LocalDate.parse("2026-03-01"),
+                        java.time.LocalDate.parse("2026-03-10"),
+                        false));
+
+        mockMvc.perform(post("/api/periodos-matricula")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"semestreId":"semestre-1","dataInicio":"2026-03-01","dataFim":"2026-03-10"}
+                                """))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.dataInicio").value("2026-03-01"))
+                .andExpect(jsonPath("$.dataFim").value("2026-03-10"))
+                .andExpect(jsonPath("$.aberto").value(false));
     }
 
     private Cookie csrfCookie() {

@@ -79,6 +79,8 @@ public class SecurityConfig {
                                 "/api/disciplinas/**",
                                 "/api/semestres",
                                 "/api/semestres/**",
+                                "/api/periodos-matricula",
+                                "/api/periodos-matricula/**",
                                 "/api/usuarios",
                                 "/api/usuarios/**")
                         .hasRole("SECRETARIA")
