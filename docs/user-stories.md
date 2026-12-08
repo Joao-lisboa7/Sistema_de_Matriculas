@@ -51,8 +51,8 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] São listadas apenas as disciplinas que o professor ministra.
-- [ ] Para cada disciplina, são exibidos os alunos matriculados e a quantidade total.
+- [x] São listadas apenas as disciplinas que o professor ministra.
+- [x] Para cada disciplina, são exibidos os alunos matriculados e a quantidade total.
 
 ## UC06: Gerenciar período de matrículas
 
