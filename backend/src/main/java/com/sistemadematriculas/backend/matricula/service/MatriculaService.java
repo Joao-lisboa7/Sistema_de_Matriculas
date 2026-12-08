@@ -10,6 +10,7 @@ import com.sistemadematriculas.backend.matricula.dto.MatriculaResponse;
 import com.sistemadematriculas.backend.matricula.enums.SituacaoMatricula;
 import com.sistemadematriculas.backend.matricula.enums.TipoMatricula;
 import com.sistemadematriculas.backend.matricula.model.Matricula;
+import com.sistemadematriculas.backend.matricula.repository.OfertaSemestreRepository;
 import com.sistemadematriculas.backend.matricula.repository.MatriculaReferenceRepository;
 import com.sistemadematriculas.backend.matricula.repository.MatriculaRepository;
 import com.sistemadematriculas.backend.periodo.repository.PeriodoMatriculaRepository;
@@ -41,6 +42,7 @@ public class MatriculaService {
     private final DisciplinaRepository disciplinaRepository;
     private final MatriculaRepository matriculaRepository;
     private final MatriculaReferenceRepository matriculaReferenceRepository;
+    private final OfertaSemestreRepository ofertaSemestreRepository;
 
     public MatriculaService(
             UsuarioService usuarioService,
@@ -48,13 +50,15 @@ public class MatriculaService {
             PeriodoMatriculaRepository periodoRepository,
             DisciplinaRepository disciplinaRepository,
             MatriculaRepository matriculaRepository,
-            MatriculaReferenceRepository matriculaReferenceRepository) {
+            MatriculaReferenceRepository matriculaReferenceRepository,
+            OfertaSemestreRepository ofertaSemestreRepository) {
         this.usuarioService = usuarioService;
         this.semestreRepository = semestreRepository;
         this.periodoRepository = periodoRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.matriculaRepository = matriculaRepository;
         this.matriculaReferenceRepository = matriculaReferenceRepository;
+        this.ofertaSemestreRepository = ofertaSemestreRepository;
     }
 
     public List<MatriculaResponse> listar(String login, String semestreId) {
@@ -102,6 +106,9 @@ public class MatriculaService {
             }
             if (!curriculo.contains(disciplinaId)) {
                 throw conflito("A disciplina não pertence ao currículo do semestre.");
+            }
+            if (ofertaSemestreRepository.existsBySemestreIdAndDisciplinaId(semestreId, disciplinaId)) {
+                throw conflito("As inscrições para essa oferta foram encerradas.");
             }
             if (ativasDoAluno.contains(disciplinaId)) {
                 throw conflito("O aluno já está matriculado nessa disciplina.");

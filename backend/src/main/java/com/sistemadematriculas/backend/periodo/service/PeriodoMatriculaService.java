@@ -5,6 +5,7 @@ import com.sistemadematriculas.backend.periodo.dto.CriarPeriodoMatriculaRequest;
 import com.sistemadematriculas.backend.periodo.dto.PeriodoMatriculaResponse;
 import com.sistemadematriculas.backend.periodo.model.PeriodoMatricula;
 import com.sistemadematriculas.backend.periodo.repository.PeriodoMatriculaRepository;
+import com.sistemadematriculas.backend.matricula.service.ProcessamentoFimPeriodoService;
 import com.sistemadematriculas.backend.semestre.repository.SemestreRepository;
 import java.time.LocalDate;
 import java.util.List;
@@ -18,11 +19,15 @@ public class PeriodoMatriculaService {
 
     private final PeriodoMatriculaRepository periodoRepository;
     private final SemestreRepository semestreRepository;
+    private final ProcessamentoFimPeriodoService processamentoService;
 
     public PeriodoMatriculaService(
-            PeriodoMatriculaRepository periodoRepository, SemestreRepository semestreRepository) {
+            PeriodoMatriculaRepository periodoRepository,
+            SemestreRepository semestreRepository,
+            ProcessamentoFimPeriodoService processamentoService) {
         this.periodoRepository = periodoRepository;
         this.semestreRepository = semestreRepository;
+        this.processamentoService = processamentoService;
     }
 
     public List<PeriodoMatriculaResponse> listar() {
@@ -72,6 +77,7 @@ public class PeriodoMatriculaService {
         if (!periodo.isAberto()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O período já está encerrado.");
         }
+        processamentoService.processar(periodo.getSemestreId());
         periodo.setAberto(false);
         return response(periodoRepository.save(periodo));
     }

@@ -19,6 +19,9 @@ import com.sistemadematriculas.backend.matricula.enums.TipoMatricula;
 import com.sistemadematriculas.backend.matricula.model.Matricula;
 import com.sistemadematriculas.backend.matricula.repository.MatriculaReferenceRepository;
 import com.sistemadematriculas.backend.matricula.repository.MatriculaRepository;
+import com.sistemadematriculas.backend.matricula.repository.OfertaSemestreRepository;
+import com.sistemadematriculas.backend.matricula.model.OfertaSemestre;
+import com.sistemadematriculas.backend.matricula.enums.SituacaoOferta;
 import com.sistemadematriculas.backend.matricula.service.MatriculaService;
 import com.sistemadematriculas.backend.periodo.model.PeriodoMatricula;
 import com.sistemadematriculas.backend.periodo.repository.PeriodoMatriculaRepository;
@@ -41,6 +44,7 @@ class MatriculaServiceTests {
     private DisciplinaRepository disciplinaRepository;
     private MatriculaRepository matriculaRepository;
     private MatriculaReferenceRepository matriculaReferenceRepository;
+    private OfertaSemestreRepository ofertaSemestreRepository;
     private MatriculaService service;
 
     @BeforeEach
@@ -51,13 +55,15 @@ class MatriculaServiceTests {
         disciplinaRepository = mock(DisciplinaRepository.class);
         matriculaRepository = mock(MatriculaRepository.class);
         matriculaReferenceRepository = mock(MatriculaReferenceRepository.class);
+        ofertaSemestreRepository = mock(OfertaSemestreRepository.class);
         service = new MatriculaService(
                 usuarioService,
                 semestreRepository,
                 periodoRepository,
                 disciplinaRepository,
                 matriculaRepository,
-                matriculaReferenceRepository);
+                matriculaReferenceRepository,
+                ofertaSemestreRepository);
 
         when(usuarioService.buscarPorLogin("aluno.login")).thenReturn(aluno("aluno-1", "curso-1"));
         when(semestreRepository.findById("sem-1")).thenReturn(Optional.of(semestre()));
@@ -190,6 +196,21 @@ class MatriculaServiceTests {
                 () -> service.matricular("aluno.login", "sem-1", new MatriculaRequest(List.of("d-ob"))));
 
         assertEquals(HttpStatus.CONFLICT, full.getStatusCode());
+        verify(matriculaRepository, never()).save(any(Matricula.class));
+    }
+
+    @Test
+    void naoPermiteMatricularEmOfertaProcessadaMesmoSePeriodoEstiverAberto() {
+        when(disciplinaRepository.findAllById(List.of("d-ob")))
+                .thenReturn(List.of(disciplina("d-ob", "curso-1")));
+        when(ofertaSemestreRepository.existsBySemestreIdAndDisciplinaId("sem-1", "d-ob"))
+                .thenReturn(true);
+
+        ResponseStatusException erro = assertThrows(
+                ResponseStatusException.class,
+                () -> service.matricular("aluno.login", "sem-1", new MatriculaRequest(List.of("d-ob"))));
+
+        assertEquals(HttpStatus.CONFLICT, erro.getStatusCode());
         verify(matriculaRepository, never()).save(any(Matricula.class));
     }
 

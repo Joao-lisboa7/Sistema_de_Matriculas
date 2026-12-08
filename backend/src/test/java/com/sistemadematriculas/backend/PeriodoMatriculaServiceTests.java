@@ -7,6 +7,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -15,6 +17,7 @@ import com.sistemadematriculas.backend.periodo.dto.CriarPeriodoMatriculaRequest;
 import com.sistemadematriculas.backend.periodo.model.PeriodoMatricula;
 import com.sistemadematriculas.backend.periodo.repository.PeriodoMatriculaRepository;
 import com.sistemadematriculas.backend.periodo.service.PeriodoMatriculaService;
+import com.sistemadematriculas.backend.matricula.service.ProcessamentoFimPeriodoService;
 import com.sistemadematriculas.backend.semestre.repository.SemestreRepository;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -28,13 +31,15 @@ class PeriodoMatriculaServiceTests {
 
     private PeriodoMatriculaRepository periodoRepository;
     private SemestreRepository semestreRepository;
+    private ProcessamentoFimPeriodoService processamentoService;
     private PeriodoMatriculaService service;
 
     @BeforeEach
     void setUp() {
         periodoRepository = mock(PeriodoMatriculaRepository.class);
         semestreRepository = mock(SemestreRepository.class);
-        service = new PeriodoMatriculaService(periodoRepository, semestreRepository);
+        processamentoService = mock(ProcessamentoFimPeriodoService.class);
+        service = new PeriodoMatriculaService(periodoRepository, semestreRepository, processamentoService);
     }
 
     @Test
@@ -119,7 +124,7 @@ class PeriodoMatriculaServiceTests {
     }
 
     @Test
-    void permiteEditarSomenteFechadoEAbreEEncerraSemExecutarUc09() {
+    void permiteEditarSomenteFechadoEAoEncerrarProcessaAntesDoFechamento() {
         PeriodoMatricula periodo = new PeriodoMatricula(
                 "periodo-1",
                 "sem-1",
@@ -141,8 +146,29 @@ class PeriodoMatriculaServiceTests {
         assertEquals(HttpStatus.CONFLICT, openConflict.getStatusCode());
 
         assertFalse(service.encerrar("periodo-1").aberto());
+        var ordem = inOrder(processamentoService, periodoRepository);
+        ordem.verify(processamentoService).processar("sem-1");
+        ordem.verify(periodoRepository).save(periodo);
         var closedConflict =
                 assertThrows(ResponseStatusException.class, () -> service.encerrar("periodo-1"));
         assertEquals(HttpStatus.CONFLICT, closedConflict.getStatusCode());
+    }
+
+    @Test
+    void naoFechaPeriodoSeProcessamentoFalharEPodeSerReexecutado() {
+        PeriodoMatricula periodo = new PeriodoMatricula(
+                "periodo-1",
+                "sem-1",
+                LocalDate.now(),
+                LocalDate.now(),
+                true);
+        when(periodoRepository.findById("periodo-1")).thenReturn(Optional.of(periodo));
+        doThrow(new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Falha de processamento"))
+                .when(processamentoService).processar("sem-1");
+
+        assertThrows(ResponseStatusException.class, () -> service.encerrar("periodo-1"));
+
+        assertTrue(periodo.isAberto());
+        verify(periodoRepository, never()).save(any(PeriodoMatricula.class));
     }
 }

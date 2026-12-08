@@ -8,6 +8,7 @@ import com.sistemadematriculas.backend.disciplina.enums.SituacaoDisciplina;
 import com.sistemadematriculas.backend.disciplina.model.Disciplina;
 import com.sistemadematriculas.backend.disciplina.repository.DisciplinaRepository;
 import com.sistemadematriculas.backend.matricula.repository.MatriculaReferenceRepository;
+import com.sistemadematriculas.backend.matricula.repository.OfertaSemestreRepository;
 import com.sistemadematriculas.backend.periodo.repository.PeriodoMatriculaRepository;
 import com.sistemadematriculas.backend.semestre.model.Semestre;
 import com.sistemadematriculas.backend.semestre.repository.SemestreRepository;
@@ -32,18 +33,21 @@ public class DisciplinaOfertadaService {
     private final PeriodoMatriculaRepository periodoRepository;
     private final DisciplinaRepository disciplinaRepository;
     private final MatriculaReferenceRepository matriculaRepository;
+    private final OfertaSemestreRepository ofertaRepository;
 
     public DisciplinaOfertadaService(
             UsuarioService usuarioService,
             SemestreRepository semestreRepository,
             PeriodoMatriculaRepository periodoRepository,
             DisciplinaRepository disciplinaRepository,
-            MatriculaReferenceRepository matriculaRepository) {
+            MatriculaReferenceRepository matriculaRepository,
+            OfertaSemestreRepository ofertaRepository) {
         this.usuarioService = usuarioService;
         this.semestreRepository = semestreRepository;
         this.periodoRepository = periodoRepository;
         this.disciplinaRepository = disciplinaRepository;
         this.matriculaRepository = matriculaRepository;
+        this.ofertaRepository = ofertaRepository;
     }
 
     public List<DisciplinaOfertadaResponse> listar(String login) {
@@ -80,6 +84,7 @@ public class DisciplinaOfertadaService {
                         matriculaRepository.contarAtivas(disciplinaId, semestre.getId());
                 int vagasRestantes = (int) Math.max(0, LIMITE_VAGAS - matriculasAtivas);
                 boolean encerrada = disciplina.getSituacao() == SituacaoDisciplina.ENCERRADA
+                        || ofertaRepository.existsBySemestreIdAndDisciplinaId(semestre.getId(), disciplinaId)
                         || matriculasAtivas >= LIMITE_VAGAS;
                 TipoOferta tipo = Objects.equals(disciplina.getCursoId(), aluno.getCursoId())
                         ? TipoOferta.OBRIGATORIA

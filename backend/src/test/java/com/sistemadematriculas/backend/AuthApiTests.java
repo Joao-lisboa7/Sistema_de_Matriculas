@@ -20,6 +20,8 @@ import com.sistemadematriculas.backend.matricula.enums.TipoMatricula;
 import com.sistemadematriculas.backend.matricula.service.MatriculaService;
 import com.sistemadematriculas.backend.professor.dto.DisciplinaProfessorResponse;
 import com.sistemadematriculas.backend.professor.service.ProfessorDisciplinaService;
+import com.sistemadematriculas.backend.notificacao.dto.NotificacaoAlunoResponse;
+import com.sistemadematriculas.backend.notificacao.service.NotificacaoAlunoService;
 import com.sistemadematriculas.backend.semestre.dto.AtribuicaoDocenteResponse;
 import com.sistemadematriculas.backend.semestre.dto.SubstituirAtribuicoesDocentesRequest;
 import com.sistemadematriculas.backend.semestre.service.AtribuicaoDocenteService;
@@ -89,6 +91,9 @@ class AuthApiTests {
 
     @MockitoBean
     private ProfessorDisciplinaService professorDisciplinaService;
+
+    @MockitoBean
+    private NotificacaoAlunoService notificacaoAlunoService;
 
     private Usuario secretaria;
 
@@ -410,6 +415,44 @@ class AuthApiTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].totalAlunos").value(0));
         org.mockito.Mockito.verify(professorDisciplinaService).listar("professor");
+    }
+
+    @Test
+    void notificacoesExigemAlunoEMarcacaoComoLidaUsaSessaoECSRF() throws Exception {
+        mockMvc.perform(get("/api/aluno/notificacoes"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/aluno/notificacoes")
+                        .with(user("professor").roles("PROFESSOR")))
+                .andExpect(status().isForbidden());
+
+        when(notificacaoAlunoService.listar("aluno")).thenReturn(java.util.List.of(new NotificacaoAlunoResponse(
+                "n-1", "Disciplina cancelada", "Mensagem", java.time.Instant.parse("2026-12-01T10:00:00Z"),
+                false, "sem-1", "disc-1")));
+        mockMvc.perform(get("/api/aluno/notificacoes")
+                        .with(user("aluno").roles("ALUNO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].semestreId").value("sem-1"));
+
+        when(notificacaoAlunoService.marcarLida("aluno", "n-1")).thenReturn(new NotificacaoAlunoResponse(
+                "n-1", "Disciplina cancelada", "Mensagem", java.time.Instant.parse("2026-12-01T10:00:00Z"),
+                true, "sem-1", "disc-1"));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .patch("/api/aluno/notificacoes/n-1/lida")
+                        .with(user("aluno").roles("ALUNO"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lida\":true}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .patch("/api/aluno/notificacoes/n-1/lida")
+                        .with(user("aluno").roles("ALUNO"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"lida\":true}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.lida").value(true));
+        org.mockito.Mockito.verify(notificacaoAlunoService).listar("aluno");
+        org.mockito.Mockito.verify(notificacaoAlunoService).marcarLida("aluno", "n-1");
     }
 
     private Cookie csrfCookie() {

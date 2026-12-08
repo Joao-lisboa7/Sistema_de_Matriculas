@@ -16,4 +16,7 @@ public interface MatriculaRepository extends MongoRepository<Matricula, String> 
 
     List<Matricula> findBySemestreIdAndDisciplinaIdAndSituacao(
             String semestreId, String disciplinaId, SituacaoMatricula situacao);
+
+    List<Matricula> findBySemestreIdAndDisciplinaIdAndSituacaoOrderById(
+            String semestreId, String disciplinaId, SituacaoMatricula situacao);
 }

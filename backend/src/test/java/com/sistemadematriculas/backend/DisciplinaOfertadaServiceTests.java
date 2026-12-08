@@ -17,6 +17,9 @@ import com.sistemadematriculas.backend.disciplina.enums.SituacaoDisciplina;
 import com.sistemadematriculas.backend.disciplina.model.Disciplina;
 import com.sistemadematriculas.backend.disciplina.repository.DisciplinaRepository;
 import com.sistemadematriculas.backend.matricula.repository.MatriculaReferenceRepository;
+import com.sistemadematriculas.backend.matricula.repository.OfertaSemestreRepository;
+import com.sistemadematriculas.backend.matricula.model.OfertaSemestre;
+import com.sistemadematriculas.backend.matricula.enums.SituacaoOferta;
 import com.sistemadematriculas.backend.periodo.model.PeriodoMatricula;
 import com.sistemadematriculas.backend.periodo.repository.PeriodoMatriculaRepository;
 import com.sistemadematriculas.backend.semestre.model.Semestre;
@@ -37,6 +40,7 @@ class DisciplinaOfertadaServiceTests {
     private PeriodoMatriculaRepository periodoRepository;
     private DisciplinaRepository disciplinaRepository;
     private MatriculaReferenceRepository matriculaRepository;
+    private OfertaSemestreRepository ofertaRepository;
     private DisciplinaOfertadaService service;
 
     @BeforeEach
@@ -46,8 +50,14 @@ class DisciplinaOfertadaServiceTests {
         periodoRepository = mock(PeriodoMatriculaRepository.class);
         disciplinaRepository = mock(DisciplinaRepository.class);
         matriculaRepository = mock(MatriculaReferenceRepository.class);
+        ofertaRepository = mock(OfertaSemestreRepository.class);
         service = new DisciplinaOfertadaService(
-                usuarioService, semestreRepository, periodoRepository, disciplinaRepository, matriculaRepository);
+                usuarioService,
+                semestreRepository,
+                periodoRepository,
+                disciplinaRepository,
+                matriculaRepository,
+                ofertaRepository);
     }
 
     @Test
@@ -126,6 +136,22 @@ class DisciplinaOfertadaServiceTests {
         assertFalse(ofertas.get(0).inscricoesEncerradas());
         assertTrue(ofertas.get(2).inscricoesEncerradas());
         assertTrue(ofertas.get(3).inscricoesEncerradas());
+    }
+
+    @Test
+    void ofertaProcessadaApareceEncerradaAindaQuePeriodoTenhaSidoReaberto() {
+        when(usuarioService.buscarPorLogin("aluno.login")).thenReturn(aluno("curso-1"));
+        when(semestreRepository.findAll()).thenReturn(List.of(
+                new Semestre("sem-1", 2026, 2, List.of("disc-1"))));
+        when(periodoRepository.findBySemestreId("sem-1")).thenReturn(Optional.of(new PeriodoMatricula(
+                "periodo-1", "sem-1", LocalDate.now(), LocalDate.now(), true)));
+        when(disciplinaRepository.findAllById(List.of("disc-1")))
+                .thenReturn(List.of(disciplina("disc-1", "curso-1", SituacaoDisciplina.ATIVA)));
+        when(ofertaRepository.existsBySemestreIdAndDisciplinaId("sem-1", "disc-1")).thenReturn(true);
+
+        var offers = service.listar("aluno.login");
+
+        assertTrue(offers.getFirst().inscricoesEncerradas());
     }
 
     private Usuario aluno(String cursoId) {
