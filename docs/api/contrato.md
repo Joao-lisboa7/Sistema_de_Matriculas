@@ -71,6 +71,6 @@ Cada semestre possui no máximo um período. Datas são ISO `YYYY-MM-DD`; `dataI
 
 | Método e rota | Acesso | Entrada | Sucesso | Erros |
 |---|---|---|---|---|
-| `GET /api/aluno/semestres/{semestreId}/disciplinas-ofertadas` | `ALUNO` | — | 200 lista `{ id, codigo, nome, creditos, vagasRestantes, tipo, inscricoesEncerradas }` | 401; 403; 404 semestre inexistente; 409 aluno sem curso associado |
+| `GET /api/aluno/disciplinas-ofertadas` | `ALUNO` | — | 200 lista `{ semestreId, semestreAno, semestrePeriodo, id, codigo, nome, creditos, vagasRestantes, tipo, inscricoesEncerradas }` | 401; 403; 409 aluno sem curso associado |
 
-A lista contém as disciplinas do currículo do semestre somente enquanto o respectivo período estiver aberto e dentro do intervalo de datas; fora dele, retorna `200 []`. `tipo` é `OBRIGATORIA` quando `disciplina.cursoId` corresponde ao `cursoId` do aluno e `OPTATIVA` caso contrário. `vagasRestantes` é `max(0, limiteVagas - matriculas ATIVAS da disciplina naquele semestre)`, com limite 60. `inscricoesEncerradas` é verdadeiro quando a disciplina está `ENCERRADA` ou atinge 60 matrículas ativas.
+A lista contém as disciplinas do currículo de cada semestre cujo período estiver aberto e dentro do intervalo de datas; sem períodos ativos, retorna `200 []`. `semestreId`, `semestreAno` e `semestrePeriodo` identificam a oferta para a matrícula. `tipo` é `OBRIGATORIA` quando `disciplina.cursoId` corresponde ao `cursoId` do aluno e `OPTATIVA` caso contrário. `vagasRestantes` é `max(0, limiteVagas - matriculas ATIVAS da disciplina naquele semestre)`, com limite 60. `inscricoesEncerradas` é verdadeiro quando a disciplina está `ENCERRADA` ou atinge 60 matrículas ativas.
