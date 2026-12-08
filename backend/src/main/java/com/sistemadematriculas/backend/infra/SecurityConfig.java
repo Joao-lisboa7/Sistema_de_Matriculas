@@ -72,7 +72,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers("/api/aluno/disciplinas-ofertadas").hasRole("ALUNO")
+                        .requestMatchers("/api/aluno/**").hasRole("ALUNO")
                         .requestMatchers(
                                 "/api/cursos",
                                 "/api/cursos/**",

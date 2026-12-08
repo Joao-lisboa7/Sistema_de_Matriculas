@@ -13,6 +13,11 @@ import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;
 import com.sistemadematriculas.backend.aluno.dto.DisciplinaOfertadaResponse;
 import com.sistemadematriculas.backend.aluno.service.DisciplinaOfertadaService;
+import com.sistemadematriculas.backend.matricula.dto.MatriculaResponse;
+import com.sistemadematriculas.backend.matricula.dto.MatriculaRequest;
+import com.sistemadematriculas.backend.matricula.enums.SituacaoMatricula;
+import com.sistemadematriculas.backend.matricula.enums.TipoMatricula;
+import com.sistemadematriculas.backend.matricula.service.MatriculaService;
 import com.sistemadematriculas.backend.curso.service.CursoService;
 import com.sistemadematriculas.backend.disciplina.service.DisciplinaService;
 import com.sistemadematriculas.backend.infra.SecurityConfig;
@@ -70,6 +75,9 @@ class AuthApiTests {
 
     @MockitoBean
     private DisciplinaOfertadaService disciplinaOfertadaService;
+
+    @MockitoBean
+    private MatriculaService matriculaService;
 
     private Usuario secretaria;
 
@@ -294,6 +302,55 @@ class AuthApiTests {
                 .andExpect(jsonPath("$[0].semestreId").value("semestre-1"))
                 .andExpect(jsonPath("$[0].tipo").value("OBRIGATORIA"));
         org.mockito.Mockito.verify(disciplinaOfertadaService).listar("aluno");
+    }
+
+    @Test
+    void matriculasExigemAlunoEUsamIdentidadeDaSessao() throws Exception {
+        mockMvc.perform(get("/api/aluno/semestres/sem-1/matriculas"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/aluno/semestres/sem-1/matriculas")
+                        .with(user("professor").roles("PROFESSOR")))
+                .andExpect(status().isForbidden());
+
+        when(matriculaService.listar("aluno", "sem-1")).thenReturn(java.util.List.of(
+                new MatriculaResponse("mat-1", "disc-1", "Fundamentos", TipoMatricula.OBRIGATORIA, SituacaoMatricula.ATIVA)));
+        mockMvc.perform(get("/api/aluno/semestres/sem-1/matriculas")
+                        .with(user("aluno").roles("ALUNO")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].disciplinaId").value("disc-1"))
+                .andExpect(jsonPath("$[0].situacao").value("ATIVA"));
+        org.mockito.Mockito.verify(matriculaService).listar("aluno", "sem-1");
+
+        when(matriculaService.matricular(
+                        org.mockito.ArgumentMatchers.eq("aluno"),
+                        org.mockito.ArgumentMatchers.eq("sem-1"),
+                        any(MatriculaRequest.class)))
+                .thenReturn(java.util.List.of(new MatriculaResponse(
+                        "mat-1", "disc-1", "Fundamentos", TipoMatricula.OBRIGATORIA, SituacaoMatricula.ATIVA)));
+        mockMvc.perform(post("/api/aluno/semestres/sem-1/matriculas")
+                        .with(user("aluno").roles("ALUNO"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"disciplinaIds\":[\"disc-1\"]}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/aluno/semestres/sem-1/matriculas")
+                        .with(user("aluno").roles("ALUNO"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"disciplinaIds\":[\"disc-1\"]}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$[0].situacao").value("ATIVA"));
+
+        when(matriculaService.cancelar("aluno", "mat-1")).thenReturn(new MatriculaResponse(
+                "mat-1", "disc-1", "Fundamentos", TipoMatricula.OBRIGATORIA, SituacaoMatricula.CANCELADA));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .delete("/api/aluno/matriculas/mat-1")
+                        .with(user("aluno").roles("ALUNO"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacao").value("CANCELADA"));
     }
 
     private Cookie csrfCookie() {
