@@ -2,6 +2,7 @@ package com.sistemadematriculas.backend.matricula.service;
 
 import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;
+import com.sistemadematriculas.backend.cobranca.service.OutboxCobrancaService;
 import com.sistemadematriculas.backend.disciplina.enums.SituacaoDisciplina;
 import com.sistemadematriculas.backend.disciplina.model.Disciplina;
 import com.sistemadematriculas.backend.disciplina.repository.DisciplinaRepository;
@@ -43,6 +44,7 @@ public class MatriculaService {
     private final MatriculaRepository matriculaRepository;
     private final MatriculaReferenceRepository matriculaReferenceRepository;
     private final OfertaSemestreRepository ofertaSemestreRepository;
+    private final OutboxCobrancaService outboxCobrancaService;
 
     public MatriculaService(
             UsuarioService usuarioService,
@@ -51,7 +53,8 @@ public class MatriculaService {
             DisciplinaRepository disciplinaRepository,
             MatriculaRepository matriculaRepository,
             MatriculaReferenceRepository matriculaReferenceRepository,
-            OfertaSemestreRepository ofertaSemestreRepository) {
+            OfertaSemestreRepository ofertaSemestreRepository,
+            OutboxCobrancaService outboxCobrancaService) {
         this.usuarioService = usuarioService;
         this.semestreRepository = semestreRepository;
         this.periodoRepository = periodoRepository;
@@ -59,6 +62,7 @@ public class MatriculaService {
         this.matriculaRepository = matriculaRepository;
         this.matriculaReferenceRepository = matriculaReferenceRepository;
         this.ofertaSemestreRepository = ofertaSemestreRepository;
+        this.outboxCobrancaService = outboxCobrancaService;
     }
 
     public List<MatriculaResponse> listar(String login, String semestreId) {
@@ -156,6 +160,7 @@ public class MatriculaService {
                 throw conflito("A matrícula já existe.");
             }
         }
+        outboxCobrancaService.registrarInscricaoConcluida(aluno.getId(), semestreId);
         return respostas;
     }
 

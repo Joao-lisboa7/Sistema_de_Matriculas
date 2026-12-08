@@ -10,6 +10,7 @@ import static org.mockito.Mockito.when;
 
 import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;
+import com.sistemadematriculas.backend.cobranca.service.OutboxCobrancaService;
 import com.sistemadematriculas.backend.disciplina.enums.SituacaoDisciplina;
 import com.sistemadematriculas.backend.disciplina.model.Disciplina;
 import com.sistemadematriculas.backend.disciplina.repository.DisciplinaRepository;
@@ -45,6 +46,7 @@ class MatriculaServiceTests {
     private MatriculaRepository matriculaRepository;
     private MatriculaReferenceRepository matriculaReferenceRepository;
     private OfertaSemestreRepository ofertaSemestreRepository;
+    private OutboxCobrancaService outboxCobrancaService;
     private MatriculaService service;
 
     @BeforeEach
@@ -56,6 +58,7 @@ class MatriculaServiceTests {
         matriculaRepository = mock(MatriculaRepository.class);
         matriculaReferenceRepository = mock(MatriculaReferenceRepository.class);
         ofertaSemestreRepository = mock(OfertaSemestreRepository.class);
+        outboxCobrancaService = mock(OutboxCobrancaService.class);
         service = new MatriculaService(
                 usuarioService,
                 semestreRepository,
@@ -63,7 +66,8 @@ class MatriculaServiceTests {
                 disciplinaRepository,
                 matriculaRepository,
                 matriculaReferenceRepository,
-                ofertaSemestreRepository);
+                ofertaSemestreRepository,
+                outboxCobrancaService);
 
         when(usuarioService.buscarPorLogin("aluno.login")).thenReturn(aluno("aluno-1", "curso-1"));
         when(semestreRepository.findById("sem-1")).thenReturn(Optional.of(semestre()));
@@ -93,7 +97,9 @@ class MatriculaServiceTests {
         assertEquals(TipoMatricula.OBRIGATORIA, responses.get(0).tipo());
         assertEquals(TipoMatricula.OPTATIVA, responses.get(1).tipo());
         assertEquals(SituacaoMatricula.ATIVA, responses.get(0).situacao());
-        verify(matriculaRepository, org.mockito.Mockito.times(2)).save(any(Matricula.class));
+        var ordem = org.mockito.Mockito.inOrder(matriculaRepository, outboxCobrancaService);
+        ordem.verify(matriculaRepository, org.mockito.Mockito.times(2)).save(any(Matricula.class));
+        ordem.verify(outboxCobrancaService).registrarInscricaoConcluida("aluno-1", "sem-1");
     }
 
     @Test
@@ -139,6 +145,21 @@ class MatriculaServiceTests {
                 () -> service.matricular("aluno.login", "sem-1", new MatriculaRequest(List.of("d-ob"))));
         assertEquals(HttpStatus.CONFLICT, activeDuplicate.getStatusCode());
         verify(matriculaRepository, never()).save(any(Matricula.class));
+        verify(outboxCobrancaService, never()).registrarInscricaoConcluida(any(), any());
+    }
+
+    @Test
+    void falhaAoPersistirLoteNaoCriaEventoDeCobranca() {
+        when(disciplinaRepository.findAllById(List.of("d-ob")))
+                .thenReturn(List.of(disciplina("d-ob", "curso-1")));
+        when(matriculaRepository.save(any(Matricula.class)))
+                .thenThrow(new org.springframework.dao.DuplicateKeyException("duplicate"));
+
+        assertThrows(
+                ResponseStatusException.class,
+                () -> service.matricular("aluno.login", "sem-1", new MatriculaRequest(List.of("d-ob"))));
+
+        verify(outboxCobrancaService, never()).registrarInscricaoConcluida(any(), any());
     }
 
     @Test
