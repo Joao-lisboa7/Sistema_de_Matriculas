@@ -90,9 +90,9 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] Disciplinas com pelo menos 3 alunos matriculados são efetivadas para o semestre seguinte.
-- [ ] Disciplinas com menos de 3 alunos são canceladas.
-- [ ] Os alunos das disciplinas canceladas são informados.
+- [x] Disciplinas com pelo menos 3 alunos matriculados são efetivadas para o semestre seguinte.
+- [x] Disciplinas com menos de 3 alunos são canceladas.
+- [x] Os alunos das disciplinas canceladas são informados.
 
 ## UC10: Notificar sistema de cobranças
 
