@@ -29,10 +29,10 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] A matrícula só é permitida durante o período de matrículas aberto.
-- [ ] São aceitas no máximo 4 matrículas como obrigatórias (1ª opção) e 2 como optativas (alternativas).
-- [ ] Não é permitido matricular-se em disciplina com 60 alunos inscritos ou com inscrições encerradas.
-- [ ] Não é permitido matricular-se duas vezes na mesma disciplina.
+- [x] A matrícula só é permitida durante o período de matrículas aberto.
+- [x] São aceitas no máximo 4 matrículas como obrigatórias (1ª opção) e 2 como optativas (alternativas).
+- [x] Não é permitido matricular-se em disciplina com 60 alunos inscritos ou com inscrições encerradas.
+- [x] Não é permitido matricular-se duas vezes na mesma disciplina.
 - [ ] Ao concluir a inscrição no semestre, o sistema dispara a notificação ao sistema de cobranças (UC10).
 
 ## UC04: Cancelar matrícula
@@ -41,9 +41,9 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] O cancelamento só é permitido durante o período de matrículas aberto.
-- [ ] Ao cancelar, a vaga na disciplina é liberada para outros alunos.
-- [ ] O aluno só pode cancelar as próprias matrículas.
+- [x] O cancelamento só é permitido durante o período de matrículas aberto.
+- [x] Ao cancelar, a vaga na disciplina é liberada para outros alunos.
+- [x] O aluno só pode cancelar as próprias matrículas.
 
 ## UC05: Consultar alunos matriculados
 
