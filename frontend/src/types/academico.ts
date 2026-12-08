@@ -31,6 +31,18 @@ export interface DisciplinaOfertada {
   inscricoesEncerradas: boolean
 }
 
+export interface MatriculaAluno {
+  id: string
+  disciplinaId: string
+  nome: string
+  tipo: 'OBRIGATORIA' | 'OPTATIVA'
+  situacao: 'ATIVA' | 'CANCELADA'
+}
+
+export interface MatriculaCreateRequest {
+  disciplinaIds: string[]
+}
+
 export interface DisciplinaRequest {
   codigo: string
   nome: string

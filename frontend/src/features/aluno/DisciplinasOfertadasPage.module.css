@@ -59,6 +59,86 @@
   font-size: 19px;
 }
 
+.selectionCounts {
+  margin: -4px 0 16px;
+  color: #526671;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.registrations {
+  margin: 0 0 18px;
+  padding: 16px;
+  border: 1px solid #d6e8df;
+  border-radius: 12px;
+  background: #f5fbf7;
+}
+
+.registrations h3 {
+  margin: 0 0 10px;
+  color: #203544;
+  font-size: 15px;
+}
+
+.registrations ul {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.registrations li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: #2b3c47;
+  font-size: 13px;
+}
+
+.registrationType {
+  color: #697984;
+  font-size: 11px;
+}
+
+.cancelButton,
+.submitButton {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cancelButton {
+  color: #8d2630;
+  background: #fff0f0;
+}
+
+.submitButton {
+  margin-top: 16px;
+  color: #fff;
+  background: #176f76;
+}
+
+.cancelButton:hover:not(:disabled) {
+  background: #ffe1e2;
+}
+
+.submitButton:hover:not(:disabled) {
+  background: #125c63;
+}
+
+.cancelButton:disabled,
+.submitButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
 .offerList {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
@@ -137,6 +217,38 @@
 
 .closed {
   color: #8d2630;
+}
+
+.enrolled {
+  margin: 12px 0 0;
+  color: #176348;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.selectOffer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  color: #2b3c47;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.selectOffer input {
+  width: 16px;
+  height: 16px;
+  accent-color: #176f76;
+}
+
+.success {
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #176348;
+  background: #eaf7f0;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .state {

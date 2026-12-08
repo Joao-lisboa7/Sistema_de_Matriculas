@@ -28,6 +28,8 @@ export const handlers = [
     )
   }),
 
+  http.get('/api/aluno/semestres/:semestreId/matriculas', () => HttpResponse.json([])),
+
   http.post('/api/auth/login', async ({ request }) => {
     const body = (await request.json()) as { login?: string; senha?: string }
     if (
