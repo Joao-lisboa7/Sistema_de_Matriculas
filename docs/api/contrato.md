@@ -103,3 +103,9 @@ Cada oferta de disciplina possui no máximo um professor responsável por semest
 | `PATCH /api/aluno/notificacoes/{notificacaoId}/lida` | `ALUNO` | `{ lida: true }` | 200 notificação atualizada | 401; 403 alheia; 404 inexistente |
 
 O encerramento do período processa as disciplinas do currículo do semestre correspondente, contando matrículas `ATIVA`. Com 3 ou mais alunos, a oferta daquele semestre fica `EFETIVADA`; abaixo de 3, fica `CANCELADA`, as matrículas ativas são canceladas e cada aluno afetado recebe uma notificação persistente no sistema. O estado é por semestre, não altera `Disciplina.situacao` global. O processamento e a criação das notificações são idempotentes para o mesmo semestre/disciplina/aluno. O aluno consulta apenas as próprias notificações.
+
+## Fase 2G — Notificar sistema de cobranças (UC10)
+
+Após cada `POST /api/aluno/semestres/{semestreId}/matriculas` bem-sucedido, o backend cria um evento durável de cobrança com snapshot de `{ alunoId, semestreId, disciplinaIds }`, incluindo todas as disciplinas ativas do aluno naquele semestre. O envio é feito por HTTP `POST` para `BILLING_API_URL`; quando `BILLING_API_TOKEN` estiver definido, é enviado como `Authorization: Bearer`. Cada evento envia seu identificador em `Idempotency-Key`.
+
+Sem `BILLING_API_URL`, o evento permanece pendente sem tentativa de rede. Respostas não-2xx e falhas de transporte são registradas no outbox com contagem de tentativas, último erro e próxima tentativa, e retentadas automaticamente com espera exponencial limitada. O evento só é concluído quando o sistema de cobranças responder com 2xx. Nenhuma URL externa é presumida.
