@@ -65,3 +65,33 @@ export interface SemestreCreateRequest {
 export interface CurriculoRequest {
   disciplinaIds: string[]
 }
+
+export interface AtribuicaoDocente {
+  disciplinaId: string
+  professorId: string
+  professorNome: string
+}
+
+export interface AtribuicaoDocenteRequest {
+  atribuicoes: Array<{
+    disciplinaId: string
+    professorId: string
+  }>
+}
+
+export interface AlunoMatriculadoProfessor {
+  id: string
+  nome: string
+  matricula?: string
+}
+
+export interface DisciplinaProfessor {
+  semestreId: string
+  semestreAno: number
+  semestrePeriodo: number
+  disciplinaId: string
+  codigo: string
+  nome: string
+  alunos: AlunoMatriculadoProfessor[]
+  totalAlunos: number
+}
