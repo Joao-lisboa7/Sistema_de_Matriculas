@@ -1,9 +1,11 @@
 import { createElement } from 'react'
 import { createBrowserRouter } from 'react-router'
 import type { RouteObject } from 'react-router'
+import { AppShell } from '../components/layout/AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
 import { RouteError } from './RouteError'
-import type { Papel } from '../types/auth'
+
+const allRoles = ['ALUNO', 'PROFESSOR', 'SECRETARIA'] as const
 
 export function createAppRoutes(): RouteObject[] {
   return [
@@ -23,102 +25,137 @@ export function createAppRoutes(): RouteObject[] {
             Component: (await import('../features/auth/LoginPage')).LoginPage,
           }),
         },
-        ...(['ALUNO', 'PROFESSOR', 'SECRETARIA'] as const).map((papel: Papel) => ({
-          element: createElement(ProtectedRoute, { roles: [papel] }),
+        {
+          element: createElement(ProtectedRoute, { roles: [...allRoles] }),
           children: [
             {
-              path: papel.toLowerCase(),
-              lazy: async () => {
-                const { RoleHome } = await import('../components/layout/RoleHome')
-                return { Component: () => createElement(RoleHome, { papel }) }
-              },
+              element: createElement(AppShell),
+              children: [
+                {
+                  path: 'perfil',
+                  lazy: async () => ({
+                    Component: (await import('../features/perfil/PerfilPage')).PerfilPage,
+                  }),
+                },
+                {
+                  path: 'secretaria',
+                  element: createElement(ProtectedRoute, { roles: ['SECRETARIA'] }),
+                  children: [
+                    {
+                      index: true,
+                      lazy: async () => {
+                        const { RoleHome } = await import('../components/layout/RoleHome')
+                        return { Component: () => createElement(RoleHome, { papel: 'SECRETARIA' }) }
+                      },
+                    },
+                    {
+                      path: 'atribuicoes-docentes',
+                      lazy: async () => ({
+                        Component: (
+                          await import('../features/secretaria/AtribuicoesDocentesPage')
+                        ).AtribuicoesDocentesPage,
+                      }),
+                    },
+                    {
+                      path: 'cursos',
+                      lazy: async () => ({
+                        Component: (await import('../features/cursos/CursosPage')).CursosPage,
+                      }),
+                    },
+                    {
+                      path: 'disciplinas',
+                      lazy: async () => ({
+                        Component: (await import('../features/disciplinas/DisciplinasPage'))
+                          .DisciplinasPage,
+                      }),
+                    },
+                    {
+                      path: 'usuarios',
+                      lazy: async () => ({
+                        Component: (await import('../features/usuarios/UsuariosPage')).UsuariosPage,
+                      }),
+                    },
+                    {
+                      path: 'usuarios/novo',
+                      lazy: async () => ({
+                        Component: (await import('../features/usuarios/NovoUsuarioPage'))
+                          .NovoUsuarioPage,
+                      }),
+                    },
+                    {
+                      path: 'semestres',
+                      lazy: async () => ({
+                        Component: (await import('../features/semestres/SemestresPage'))
+                          .SemestresPage,
+                      }),
+                    },
+                    {
+                      path: 'periodos',
+                      lazy: async () => ({
+                        Component: (await import('../features/periodos/PeriodosPage')).PeriodosPage,
+                      }),
+                    },
+                  ],
+                },
+                {
+                  path: 'professor',
+                  element: createElement(ProtectedRoute, { roles: ['PROFESSOR'] }),
+                  children: [
+                    {
+                      index: true,
+                      lazy: async () => {
+                        const { RoleHome } = await import('../components/layout/RoleHome')
+                        return { Component: () => createElement(RoleHome, { papel: 'PROFESSOR' }) }
+                      },
+                    },
+                    {
+                      path: 'disciplinas',
+                      lazy: async () => ({
+                        Component: (
+                          await import('../features/professor/DisciplinasProfessorPage')
+                        ).DisciplinasProfessorPage,
+                      }),
+                    },
+                  ],
+                },
+                {
+                  path: 'aluno',
+                  element: createElement(ProtectedRoute, { roles: ['ALUNO'] }),
+                  children: [
+                    {
+                      index: true,
+                      lazy: async () => {
+                        const { RoleHome } = await import('../components/layout/RoleHome')
+                        return { Component: () => createElement(RoleHome, { papel: 'ALUNO' }) }
+                      },
+                    },
+                    {
+                      path: 'notificacoes',
+                      lazy: async () => ({
+                        Component: (await import('../features/aluno/NotificacoesPage'))
+                          .NotificacoesPage,
+                      }),
+                    },
+                    {
+                      path: 'disciplinas-ofertadas',
+                      lazy: async () => ({
+                        Component: (await import('../features/aluno/DisciplinasOfertadasPage'))
+                          .DisciplinasOfertadasPage,
+                      }),
+                    },
+                    {
+                      path: 'matriculas',
+                      lazy: async () => ({
+                        Component: (await import('../features/aluno/DisciplinasOfertadasPage'))
+                          .DisciplinasOfertadasPage,
+                      }),
+                    },
+                  ],
+                },
+              ],
             },
-            ...(papel === 'SECRETARIA'
-              ? [
-                  {
-                    path: 'secretaria/atribuicoes-docentes',
-                    lazy: async () => ({
-                      Component: (
-                        await import('../features/secretaria/AtribuicoesDocentesPage')
-                      ).AtribuicoesDocentesPage,
-                    }),
-                  },
-                  {
-                    path: 'secretaria/cursos',
-                    lazy: async () => ({
-                      Component: (await import('../features/cursos/CursosPage')).CursosPage,
-                    }),
-                  },
-                  {
-                    path: 'secretaria/disciplinas',
-                    lazy: async () => ({
-                      Component: (
-                        await import('../features/disciplinas/DisciplinasPage')
-                      ).DisciplinasPage,
-                    }),
-                  },
-                  {
-                    path: 'secretaria/usuarios',
-                    lazy: async () => ({
-                      Component: (await import('../features/usuarios/UsuariosPage')).UsuariosPage,
-                    }),
-                  },
-                  {
-                    path: 'secretaria/semestres',
-                    lazy: async () => ({
-                      Component: (await import('../features/semestres/SemestresPage')).SemestresPage,
-                    }),
-                  },
-                  {
-                    path: 'secretaria/periodos',
-                    lazy: async () => ({
-                      Component: (await import('../features/periodos/PeriodosPage')).PeriodosPage,
-                    }),
-                  },
-                  {
-                    path: 'secretaria/usuarios/novo',
-                    lazy: async () => ({
-                      Component: (
-                        await import('../features/usuarios/NovoUsuarioPage')
-                      ).NovoUsuarioPage,
-                    }),
-                  },
-                ]
-              : []),
-            ...(papel === 'PROFESSOR'
-              ? [
-                  {
-                    path: 'professor/disciplinas',
-                    lazy: async () => ({
-                      Component: (
-                        await import('../features/professor/DisciplinasProfessorPage')
-                      ).DisciplinasProfessorPage,
-                    }),
-                  },
-                ]
-              : []),
-            ...(papel === 'ALUNO'
-              ? [
-                  {
-                    path: 'aluno/notificacoes',
-                    lazy: async () => ({
-                      Component: (
-                        await import('../features/aluno/NotificacoesPage')
-                      ).NotificacoesPage,
-                    }),
-                  },
-                  {
-                    path: 'aluno/disciplinas-ofertadas',
-                    lazy: async () => ({
-                      Component: (
-                        await import('../features/aluno/DisciplinasOfertadasPage')
-                      ).DisciplinasOfertadasPage,
-                    }),
-                  },
-                ]
-              : []),
           ],
-        })),
+        },
       ],
     },
   ]

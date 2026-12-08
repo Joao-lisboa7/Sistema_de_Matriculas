@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
+import { FieldError } from '../../components/ui/FieldError'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type { Disciplina, Semestre, SemestreCreateRequest } from '../../types/academico'
@@ -102,8 +104,8 @@ export function SemestresPage() {
         <h1 className={styles.title} id="semesters-title">Semestres e currículo</h1>
         <p className={styles.intro}>Associe disciplinas ao currículo de cada semestre cadastrado.</p>
 
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {error && <StatusNotice tone="error">{error.message}</StatusNotice>}
+        {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
 
         <h2 className={styles.sectionTitle}>Cadastrar semestre</h2>
         <form className={styles.form} onSubmit={createSemester}>
@@ -121,7 +123,7 @@ export function SemestresPage() {
                 }
               />
               {request.error?.campos?.ano && (
-                <span className={styles.fieldError}>{request.error.campos.ano}</span>
+                <FieldError>{request.error.campos.ano}</FieldError>
               )}
             </div>
             <div className={styles.field}>
@@ -137,7 +139,7 @@ export function SemestresPage() {
                 }
               />
               {request.error?.campos?.periodo && (
-                <span className={styles.fieldError}>{request.error.campos.periodo}</span>
+                <FieldError>{request.error.campos.periodo}</FieldError>
               )}
             </div>
           </div>
@@ -191,7 +193,7 @@ export function SemestresPage() {
                 </div>
               )}
               {request.error?.campos?.disciplinaIds && (
-                <p className={styles.fieldError}>{request.error.campos.disciplinaIds}</p>
+                <FieldError>{request.error.campos.disciplinaIds}</FieldError>
               )}
               <button
                 className={styles.button}

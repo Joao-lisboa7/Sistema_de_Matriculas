@@ -7,6 +7,8 @@ export interface AuthContextValue {
   loading: boolean
   error: ApiError | null
   signIn: (login: string, senha: string) => Promise<AuthUser>
+  signOut: () => Promise<void>
+  updateUser: (user: AuthUser) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

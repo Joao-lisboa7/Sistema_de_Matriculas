@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
+import { FieldError } from '../../components/ui/FieldError'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type { Semestre } from '../../types/academico'
@@ -132,8 +134,8 @@ export function PeriodosPage() {
         <h1 className={styles.title} id="periodos-title">Períodos de matrícula</h1>
         <p className={styles.intro}>Defina datas e controle a abertura dos períodos por semestre.</p>
 
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {error && <StatusNotice tone="error">{error.message}</StatusNotice>}
+        {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
 
         <h2 className={styles.sectionTitle}>Cadastrar período</h2>
         {listRequest.loading && semestres.length === 0 && (
@@ -163,7 +165,7 @@ export function PeriodosPage() {
                   ))}
                 </select>
                 {request.error?.campos?.semestreId && (
-                  <span className={styles.fieldError}>{request.error.campos.semestreId}</span>
+                  <FieldError>{request.error.campos.semestreId}</FieldError>
                 )}
               </div>
               <div className={styles.field}>
@@ -178,7 +180,7 @@ export function PeriodosPage() {
                   }
                 />
                 {request.error?.campos?.dataInicio && (
-                  <span className={styles.fieldError}>{request.error.campos.dataInicio}</span>
+                  <FieldError>{request.error.campos.dataInicio}</FieldError>
                 )}
               </div>
               <div className={styles.field}>
@@ -194,7 +196,7 @@ export function PeriodosPage() {
                   }
                 />
                 {request.error?.campos?.dataFim && (
-                  <span className={styles.fieldError}>{request.error.campos.dataFim}</span>
+                  <FieldError>{request.error.campos.dataFim}</FieldError>
                 )}
               </div>
             </div>
@@ -291,7 +293,7 @@ export function PeriodosPage() {
                     }
                   />
                   {request.error?.campos?.dataInicio && (
-                    <span className={styles.fieldError}>{request.error.campos.dataInicio}</span>
+                    <FieldError>{request.error.campos.dataInicio}</FieldError>
                   )}
                 </div>
                 <div className={styles.field}>
@@ -307,7 +309,7 @@ export function PeriodosPage() {
                     }
                   />
                   {request.error?.campos?.dataFim && (
-                    <span className={styles.fieldError}>{request.error.campos.dataFim}</span>
+                    <FieldError>{request.error.campos.dataFim}</FieldError>
                   )}
                 </div>
               </div>

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AlertCircle, CheckCircle2 } from 'lucide-react'
 import { Link } from 'react-router'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type {
@@ -167,12 +169,12 @@ export function DisciplinasOfertadasPage() {
           <p className={styles.state} role="status">Carregando disciplinas ofertadas...</p>
         )}
         {dataRequest.error && (
-          <p className={styles.error} role="alert">{dataRequest.error.message}</p>
+          <StatusNotice tone="error">{dataRequest.error.message}</StatusNotice>
         )}
         {actionError && (
-          <p className={styles.error} role="alert">{actionError.message}</p>
+          <StatusNotice tone="error">{actionError.message}</StatusNotice>
         )}
-        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
         {!dataRequest.loading && !dataRequest.error && ofertas.length === 0 && (
           <p className={styles.state}>Não há disciplinas ofertadas no momento.</p>
         )}
@@ -241,7 +243,17 @@ export function DisciplinasOfertadasPage() {
                       <span>{offer.vagasRestantes} vagas restantes</span>
                     </div>
                     <p className={closed ? styles.closed : styles.open}>
-                      {closed ? 'Inscrições encerradas' : 'Inscrições abertas'}
+                      {closed ? (
+                        <>
+                          <AlertCircle size={15} aria-hidden="true" />
+                          <span>Inscrições encerradas</span>
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 size={15} aria-hidden="true" />
+                          <span>Inscrições abertas</span>
+                        </>
+                      )}
                     </p>
                     {alreadyEnrolled ? (
                       <p className={styles.enrolled}>Já matriculada</p>

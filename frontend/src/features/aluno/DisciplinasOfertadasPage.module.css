@@ -1,50 +1,36 @@
 .page {
   min-height: 100vh;
-  padding: 28px 20px;
-  background:
-    radial-gradient(ellipse at 82% 18%, rgb(33 117 126 / 12%), transparent 34%),
-    #f2f5f8;
+  padding: clamp(18px, 4vw, 40px);
+  background: var(--color-bg);
 }
 
 .content {
   width: min(100%, 1000px);
   margin: 0 auto;
-  padding: clamp(24px, 5vw, 44px);
-  border: 1px solid #e1e8ed;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 24px 70px rgb(34 55 74 / 10%);
-}
-
-.back {
-  color: #27777c;
-  font-size: 13px;
-  font-weight: 650;
-  text-decoration: none;
-}
-
-.back:hover {
-  text-decoration: underline;
+  padding: clamp(22px, 5vw, 42px);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--color-text) 7%, transparent);
 }
 
 .kicker {
-  margin: 28px 0 8px;
-  color: #27777c;
-  font-size: 11px;
-  font-weight: 750;
-  letter-spacing: 0.12em;
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
 
 .content h1 {
   margin: 0;
-  color: #172a37;
+  color: var(--color-text);
   font-size: clamp(28px, 6vw, 38px);
-  letter-spacing: -0.04em;
 }
 
 .intro {
   margin: 10px 0 28px;
-  color: #697984;
+  color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -55,13 +41,13 @@
 
 .semester h2 {
   margin: 0 0 14px;
-  color: #203544;
+  color: var(--color-text);
   font-size: 19px;
 }
 
 .selectionCounts {
   margin: -4px 0 16px;
-  color: #526671;
+  color: var(--color-text-muted);
   font-size: 13px;
   font-weight: 650;
 }
@@ -69,14 +55,14 @@
 .registrations {
   margin: 0 0 18px;
   padding: 16px;
-  border: 1px solid #d6e8df;
-  border-radius: 12px;
-  background: #f5fbf7;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface-muted);
 }
 
 .registrations h3 {
   margin: 0 0 10px;
-  color: #203544;
+  color: var(--color-text);
   font-size: 15px;
 }
 
@@ -93,12 +79,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: #2b3c47;
+  color: var(--color-text);
   font-size: 13px;
 }
 
 .registrationType {
-  color: #697984;
+  color: var(--color-text-muted);
   font-size: 11px;
 }
 
@@ -107,7 +93,7 @@
   min-height: 40px;
   padding: 0 14px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -115,22 +101,22 @@
 }
 
 .cancelButton {
-  color: #8d2630;
-  background: #fff0f0;
+  color: var(--color-danger);
+  background: var(--color-primary-soft);
 }
 
 .submitButton {
   margin-top: 16px;
-  color: #fff;
-  background: #176f76;
+  color: var(--color-surface);
+  background: var(--color-primary);
 }
 
 .cancelButton:hover:not(:disabled) {
-  background: #ffe1e2;
+  background: var(--color-border);
 }
 
 .submitButton:hover:not(:disabled) {
-  background: #125c63;
+  background: var(--color-primary-hover);
 }
 
 .cancelButton:disabled,
@@ -148,9 +134,9 @@
 .offer {
   min-width: 0;
   padding: 18px;
-  border: 1px solid #e1e8ed;
-  border-radius: 12px;
-  background: #fbfcfd;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-surface);
 }
 
 .offerHeader {
@@ -162,7 +148,7 @@
 
 .code {
   margin: 0 0 4px;
-  color: #697984;
+  color: var(--color-text-muted);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.06em;
@@ -170,7 +156,7 @@
 
 .offer h3 {
   margin: 0;
-  color: #203544;
+  color: var(--color-text);
   font-size: 16px;
   line-height: 1.4;
 }
@@ -179,20 +165,20 @@
 .optional {
   flex: 0 0 auto;
   padding: 5px 8px;
-  border-radius: 99px;
+  border-radius: 6px;
   font-size: 10px;
   font-weight: 750;
   letter-spacing: 0.04em;
 }
 
 .required {
-  color: #165f64;
-  background: #e3f2f0;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
 }
 
 .optional {
-  color: #5a4a8b;
-  background: #f0edfa;
+  color: var(--color-tag-optional-text);
+  background: var(--color-tag-optional);
 }
 
 .details {
@@ -200,28 +186,31 @@
   flex-wrap: wrap;
   gap: 8px 18px;
   margin-top: 18px;
-  color: #526671;
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 
 .open,
 .closed {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
   margin: 14px 0 0;
   font-size: 12px;
   font-weight: 700;
 }
 
 .open {
-  color: #176348;
+  color: var(--color-success);
 }
 
 .closed {
-  color: #8d2630;
+  color: var(--color-danger);
 }
 
 .enrolled {
   margin: 12px 0 0;
-  color: #176348;
+  color: var(--color-success);
   font-size: 12px;
   font-weight: 700;
 }
@@ -231,7 +220,7 @@
   align-items: center;
   gap: 8px;
   margin-top: 12px;
-  color: #2b3c47;
+  color: var(--color-text);
   font-size: 13px;
   font-weight: 650;
 }
@@ -239,33 +228,41 @@
 .selectOffer input {
   width: 16px;
   height: 16px;
-  accent-color: #176f76;
+  accent-color: var(--color-primary);
+}
+
+.success,
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
 }
 
 .success {
-  padding: 12px 14px;
-  border-radius: 8px;
-  color: #176348;
-  background: #eaf7f0;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--color-success);
+  background: var(--color-surface-muted);
 }
 
 .state {
   padding: 16px;
-  border-radius: 10px;
-  color: #526671;
-  background: #f7f9fa;
+  border-radius: 6px;
+  color: var(--color-text-muted);
+  background: var(--color-surface-muted);
   font-size: 14px;
 }
 
 .error {
-  padding: 12px 14px;
-  border-radius: 8px;
-  color: #8d2630;
-  background: #fff0f0;
-  font-size: 13px;
-  line-height: 1.5;
+  color: var(--color-danger);
+  background: var(--color-primary-soft);
+}
+
+.error svg,
+.success svg {
+  flex: 0 0 auto;
 }
 
 @media (max-width: 560px) {

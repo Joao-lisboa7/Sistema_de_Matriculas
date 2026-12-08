@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type {
@@ -129,8 +130,8 @@ export function AtribuicoesDocentesPage() {
           Salvar substitui as atribuições atuais desse semestre.
         </p>
 
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {error && <StatusNotice tone="error">{error.message}</StatusNotice>}
+        {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
         {listRequest.loading && semestres.length === 0 && (
           <p role="status">Carregando semestres e professores...</p>
         )}

@@ -1,0 +1,33 @@
+.error,
+.success,
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 14px 0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.error {
+  color: var(--color-danger);
+  background: var(--color-primary-soft);
+}
+
+.success {
+  color: var(--color-success);
+  background: var(--color-surface-muted);
+}
+
+.warning {
+  color: var(--color-warning);
+  background: var(--color-surface);
+}
+
+.error svg,
+.success svg,
+.warning svg {
+  flex: 0 0 auto;
+}

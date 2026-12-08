@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
+import { FieldError } from '../../components/ui/FieldError'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type { Curso, Disciplina, DisciplinaRequest } from '../../types/academico'
@@ -96,8 +98,8 @@ export function DisciplinasPage() {
         <h1 className={styles.title} id="disciplines-title">Disciplinas</h1>
         <p className={styles.intro}>Cadastre disciplinas e vincule-as a um curso.</p>
 
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {error && <StatusNotice tone="error">{error.message}</StatusNotice>}
+        {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
 
         <h2 className={styles.sectionTitle}>{editingId ? 'Editar disciplina' : 'Nova disciplina'}</h2>
         <form className={styles.form} onSubmit={submit}>
@@ -111,7 +113,7 @@ export function DisciplinasPage() {
                 onChange={(event) => setForm({ ...form, codigo: event.target.value })}
               />
               {request.error?.campos?.codigo && (
-                <span className={styles.fieldError}>{request.error.campos.codigo}</span>
+                <FieldError>{request.error.campos.codigo}</FieldError>
               )}
             </div>
             <div className={styles.field}>
@@ -123,7 +125,7 @@ export function DisciplinasPage() {
                 onChange={(event) => setForm({ ...form, nome: event.target.value })}
               />
               {request.error?.campos?.nome && (
-                <span className={styles.fieldError}>{request.error.campos.nome}</span>
+                <FieldError>{request.error.campos.nome}</FieldError>
               )}
             </div>
             <div className={styles.field}>
@@ -137,7 +139,7 @@ export function DisciplinasPage() {
                 onChange={(event) => setForm({ ...form, creditos: event.target.value })}
               />
               {request.error?.campos?.creditos && (
-                <span className={styles.fieldError}>{request.error.campos.creditos}</span>
+                <FieldError>{request.error.campos.creditos}</FieldError>
               )}
             </div>
             <div className={styles.field}>
@@ -154,7 +156,7 @@ export function DisciplinasPage() {
                 ))}
               </select>
               {request.error?.campos?.cursoId && (
-                <span className={styles.fieldError}>{request.error.campos.cursoId}</span>
+                <FieldError>{request.error.campos.cursoId}</FieldError>
               )}
             </div>
           </div>

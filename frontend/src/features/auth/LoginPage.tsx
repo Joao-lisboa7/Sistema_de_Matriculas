@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router'
 import type { FormEvent } from 'react'
 import { useAsync } from '../../hooks/useAsync'
 import { useAuth } from './useAuth'
+import { AlertCircle } from 'lucide-react'
+import { Brand } from '../../components/layout/Brand'
 import styles from './LoginPage.module.css'
 
 export function LoginPage() {
@@ -31,10 +33,7 @@ export function LoginPage() {
   return (
     <main className={styles.page}>
       <section className={styles.card} aria-labelledby="login-title">
-        <div className={styles.brand}>
-          <span className={styles.mark} aria-hidden="true">M</span>
-          <span>Sistema de Matrículas</span>
-        </div>
+        <Brand />
         <p className={styles.eyebrow}>ACESSO AO PORTAL</p>
         <h1 id="login-title">Entrar</h1>
         <p className={styles.description}>Use suas credenciais institucionais para continuar.</p>
@@ -61,7 +60,12 @@ export function LoginPage() {
             onChange={(event) => setSenha(event.target.value)}
           />
 
-          {errorMessage && <p className={styles.error} role="alert">{errorMessage}</p>}
+          {errorMessage && (
+            <p className={styles.error} role="alert">
+              <AlertCircle size={18} aria-hidden="true" />
+              <span>{errorMessage}</span>
+            </p>
+          )}
           <button type="submit" disabled={sessionLoading || request.loading}>
             {request.loading ? 'Entrando...' : 'Entrar'}
           </button>

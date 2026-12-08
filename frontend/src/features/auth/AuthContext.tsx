@@ -32,14 +32,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return authenticated
   }, [])
 
+  const signOut = useCallback(async () => {
+    await api.post<void>('/auth/logout')
+    setUser(null)
+  }, [])
+
+  const updateUser = useCallback((updatedUser: AuthUser) => {
+    setUser(updatedUser)
+  }, [])
+
   const value = useMemo(
     () => ({
       user,
       loading,
       error: sessionError?.status === 401 ? null : sessionError,
       signIn,
+      signOut,
+      updateUser,
     }),
-    [user, loading, sessionError, signIn],
+    [user, loading, sessionError, signIn, signOut, updateUser],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

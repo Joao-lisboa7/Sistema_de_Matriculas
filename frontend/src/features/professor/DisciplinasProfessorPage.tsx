@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import type { DisciplinaProfessor } from '../../types/academico'
 import styles from '../secretaria/ManagementPage.module.css'
 
@@ -57,7 +58,7 @@ export function DisciplinasProfessorPage() {
         {loading && disciplines.length === 0 && (
           <p role="status">Carregando disciplinas...</p>
         )}
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
+        {error && <StatusNotice tone="error">{error.message}</StatusNotice>}
         {!loading && !error && disciplines.length === 0 && (
           <p className={styles.muted}>Nenhuma disciplina atribuída.</p>
         )}

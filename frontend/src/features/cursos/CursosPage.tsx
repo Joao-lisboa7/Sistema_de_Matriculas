@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
+import { FieldError } from '../../components/ui/FieldError'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type { Curso, CursoRequest } from '../../types/academico'
@@ -83,8 +85,8 @@ export function CursosPage() {
         <h1 className={styles.title} id="courses-title">Cursos</h1>
         <p className={styles.intro}>Cadastre e mantenha os cursos e seus créditos.</p>
 
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {error && <StatusNotice tone="error">{error.message}</StatusNotice>}
+        {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
 
         <h2 className={styles.sectionTitle}>{editingId ? 'Editar curso' : 'Novo curso'}</h2>
         <form className={styles.form} onSubmit={submit}>
@@ -98,7 +100,7 @@ export function CursosPage() {
                 onChange={(event) => setForm({ ...form, nome: event.target.value })}
               />
               {request.error?.campos?.nome && (
-                <span className={styles.fieldError}>{request.error.campos.nome}</span>
+                <FieldError>{request.error.campos.nome}</FieldError>
               )}
             </div>
             <div className={styles.field}>
@@ -112,9 +114,7 @@ export function CursosPage() {
                 onChange={(event) => setForm({ ...form, numeroCreditos: event.target.value })}
               />
               {request.error?.campos?.numeroCreditos && (
-                <span className={styles.fieldError}>
-                  {request.error.campos.numeroCreditos}
-                </span>
+                <FieldError>{request.error.campos.numeroCreditos}</FieldError>
               )}
             </div>
           </div>

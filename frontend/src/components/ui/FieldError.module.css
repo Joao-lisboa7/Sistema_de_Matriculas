@@ -1,0 +1,12 @@
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  color: var(--color-danger);
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.error svg {
+  flex: 0 0 auto;
+}

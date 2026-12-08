@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router'
+import { FieldError } from '../../components/ui/FieldError'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type { Curso } from '../../types/academico'
@@ -149,9 +151,9 @@ export function UsuariosPage() {
         <p className={styles.intro}>Consulte, edite e ative ou desative usuários cadastrados.</p>
         <p><Link className={styles.back} to="/secretaria/usuarios/novo">Cadastrar novo usuário</Link></p>
 
-        {error && <p className={styles.error} role="alert">{error.message}</p>}
-        {cursosRequest.error && <p className={styles.error} role="alert">{cursosRequest.error.message}</p>}
-        {notice && <p className={styles.success} role="status">{notice}</p>}
+        {error && <StatusNotice tone="error">{error.message}</StatusNotice>}
+        {cursosRequest.error && <StatusNotice tone="error">{cursosRequest.error.message}</StatusNotice>}
+        {notice && <StatusNotice tone="success">{notice}</StatusNotice>}
 
         {listRequest.loading && usuarios.length === 0 && <p role="status">Carregando usuários...</p>}
         {usuarios.length === 0 && !listRequest.loading && !listRequest.error && (
@@ -206,24 +208,24 @@ export function UsuariosPage() {
                 <div className={styles.field}>
                   <label htmlFor="user-login">Login *</label>
                   <input id="user-login" required value={form.login} onChange={(event) => setForm({ ...form, login: event.target.value })} />
-                  {request.error?.campos?.login && <span className={styles.fieldError}>{request.error.campos.login}</span>}
+                  {request.error?.campos?.login && <FieldError>{request.error.campos.login}</FieldError>}
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="user-nome">Nome *</label>
                   <input id="user-nome" required value={form.nome} onChange={(event) => setForm({ ...form, nome: event.target.value })} />
-                  {request.error?.campos?.nome && <span className={styles.fieldError}>{request.error.campos.nome}</span>}
+                  {request.error?.campos?.nome && <FieldError>{request.error.campos.nome}</FieldError>}
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="user-email">E-mail *</label>
                   <input id="user-email" type="email" required value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} />
-                  {request.error?.campos?.email && <span className={styles.fieldError}>{request.error.campos.email}</span>}
+                  {request.error?.campos?.email && <FieldError>{request.error.campos.email}</FieldError>}
                 </div>
                 <div className={styles.field}>
                   <label htmlFor="user-papel">Papel *</label>
                   <select id="user-papel" required value={form.papel} onChange={(event) => setForm({ ...form, papel: event.target.value as Papel })}>
                     {roles.map((papel) => <option value={papel} key={papel}>{papel}</option>)}
                   </select>
-                  {request.error?.campos?.papel && <span className={styles.fieldError}>{request.error.campos.papel}</span>}
+                  {request.error?.campos?.papel && <FieldError>{request.error.campos.papel}</FieldError>}
                 </div>
                 {(['matricula', 'curso', 'departamento', 'cargo'] as const).map((field) => (
                   field === 'curso' && form.papel === 'ALUNO'
@@ -237,7 +239,7 @@ export function UsuariosPage() {
                       onChange={(event) => setForm({ ...form, [field]: event.target.value })}
                     />
                     {request.error?.campos?.[field] && (
-                      <span className={styles.fieldError}>{request.error.campos[field]}</span>
+                      <FieldError>{request.error.campos[field]}</FieldError>
                     )}
                   </div>
                 ))}
@@ -263,7 +265,7 @@ export function UsuariosPage() {
                       ))}
                     </select>
                     {request.error?.campos?.cursoId && (
-                      <span className={styles.fieldError}>{request.error.campos.cursoId}</span>
+                      <FieldError>{request.error.campos.cursoId}</FieldError>
                     )}
                     {!form.cursoId && form.curso && (
                       <span className={styles.muted}>Curso legado: {form.curso}. Associe-o selecionando um curso.</span>
@@ -295,7 +297,7 @@ export function UsuariosPage() {
                   onChange={(event) => setSenha(event.target.value)}
                 />
                 {request.error?.campos?.senha && (
-                  <span className={styles.fieldError}>{request.error.campos.senha}</span>
+                  <FieldError>{request.error.campos.senha}</FieldError>
                 )}
               </div>
               <button className={styles.button} disabled={request.loading} type="submit">

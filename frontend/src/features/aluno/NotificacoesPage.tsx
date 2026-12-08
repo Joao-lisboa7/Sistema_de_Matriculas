@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { StatusNotice } from '../../components/ui/StatusNotice'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
 import type { NotificacaoAluno, NotificacaoLidaRequest } from '../../types/academico'
@@ -59,10 +60,10 @@ export function NotificacoesPage() {
           <p className={styles.state} role="status">Carregando notificações...</p>
         )}
         {listRequest.error && (
-          <p className={styles.error} role="alert">{listRequest.error.message}</p>
+          <StatusNotice tone="error">{listRequest.error.message}</StatusNotice>
         )}
         {actionRequest.error && (
-          <p className={styles.error} role="alert">{actionRequest.error.message}</p>
+          <StatusNotice tone="error">{actionRequest.error.message}</StatusNotice>
         )}
         {!listRequest.loading && !listRequest.error && notifications.length === 0 && (
           <p className={styles.state}>Você não tem notificações.</p>

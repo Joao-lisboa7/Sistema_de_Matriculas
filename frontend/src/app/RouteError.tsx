@@ -1,4 +1,5 @@
 import { isRouteErrorResponse, useRouteError } from 'react-router'
+import { StatusNotice } from '../components/ui/StatusNotice'
 
 export function RouteError() {
   const error = useRouteError()
@@ -9,7 +10,7 @@ export function RouteError() {
   return (
     <main>
       <h1>Algo deu errado</h1>
-      <p role="alert">{message}</p>
+      <StatusNotice tone="error">{message}</StatusNotice>
     </main>
   )
 }
