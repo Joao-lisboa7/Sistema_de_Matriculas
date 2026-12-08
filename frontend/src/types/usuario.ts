@@ -7,6 +7,7 @@ export interface UsuarioCreateRequest {
   papel: Papel
   senha: string
   matricula?: string
+  cursoId?: string
   curso?: string
   departamento?: string
   cargo?: string
@@ -23,6 +24,7 @@ export interface UsuarioCreated {
 export interface Usuario extends UsuarioCreated {
   ativo: boolean
   matricula?: string
+  cursoId?: string
   curso?: string
   departamento?: string
   cargo?: string

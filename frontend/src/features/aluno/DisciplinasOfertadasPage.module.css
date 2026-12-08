@@ -1,0 +1,163 @@
+.page {
+  min-height: 100vh;
+  padding: 28px 20px;
+  background:
+    radial-gradient(ellipse at 82% 18%, rgb(33 117 126 / 12%), transparent 34%),
+    #f2f5f8;
+}
+
+.content {
+  width: min(100%, 1000px);
+  margin: 0 auto;
+  padding: clamp(24px, 5vw, 44px);
+  border: 1px solid #e1e8ed;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 24px 70px rgb(34 55 74 / 10%);
+}
+
+.back {
+  color: #27777c;
+  font-size: 13px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.back:hover {
+  text-decoration: underline;
+}
+
+.kicker {
+  margin: 28px 0 8px;
+  color: #27777c;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+}
+
+.content h1 {
+  margin: 0;
+  color: #172a37;
+  font-size: clamp(28px, 6vw, 38px);
+  letter-spacing: -0.04em;
+}
+
+.intro {
+  margin: 10px 0 28px;
+  color: #697984;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.semester {
+  margin-top: 30px;
+}
+
+.semester h2 {
+  margin: 0 0 14px;
+  color: #203544;
+  font-size: 19px;
+}
+
+.offerList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 14px;
+}
+
+.offer {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid #e1e8ed;
+  border-radius: 12px;
+  background: #fbfcfd;
+}
+
+.offerHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.code {
+  margin: 0 0 4px;
+  color: #697984;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.offer h3 {
+  margin: 0;
+  color: #203544;
+  font-size: 16px;
+  line-height: 1.4;
+}
+
+.required,
+.optional {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+}
+
+.required {
+  color: #165f64;
+  background: #e3f2f0;
+}
+
+.optional {
+  color: #5a4a8b;
+  background: #f0edfa;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 18px;
+  color: #526671;
+  font-size: 13px;
+}
+
+.open,
+.closed {
+  margin: 14px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.open {
+  color: #176348;
+}
+
+.closed {
+  color: #8d2630;
+}
+
+.state {
+  padding: 16px;
+  border-radius: 10px;
+  color: #526671;
+  background: #f7f9fa;
+  font-size: 14px;
+}
+
+.error {
+  padding: 12px 14px;
+  border-radius: 8px;
+  color: #8d2630;
+  background: #fff0f0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+@media (max-width: 560px) {
+  .page {
+    padding: 14px 10px;
+  }
+}

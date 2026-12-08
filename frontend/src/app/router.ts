@@ -77,6 +77,18 @@ export function createAppRoutes(): RouteObject[] {
                   },
                 ]
               : []),
+            ...(papel === 'ALUNO'
+              ? [
+                  {
+                    path: 'aluno/disciplinas-ofertadas',
+                    lazy: async () => ({
+                      Component: (
+                        await import('../features/aluno/DisciplinasOfertadasPage')
+                      ).DisciplinasOfertadasPage,
+                    }),
+                  },
+                ]
+              : []),
           ],
         })),
       ],

@@ -3,12 +3,14 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useAsync } from '../../hooks/useAsync'
 import { api } from '../../lib/api'
+import type { Curso } from '../../types/academico'
 import type { Papel } from '../../types/auth'
 import type { Usuario, UsuarioUpdateRequest } from '../../types/usuario'
 import styles from '../secretaria/ManagementPage.module.css'
 
 type UserForm = Omit<UsuarioUpdateRequest, 'papel' | 'matricula' | 'curso' | 'departamento' | 'cargo'> & {
   papel: Papel | ''
+  cursoId: string
   matricula: string
   curso: string
   departamento: string
@@ -20,6 +22,7 @@ const emptyForm: UserForm = {
   nome: '',
   email: '',
   papel: '',
+  cursoId: '',
   matricula: '',
   curso: '',
   departamento: '',
@@ -29,13 +32,16 @@ const roles: Papel[] = ['SECRETARIA', 'PROFESSOR', 'ALUNO']
 
 export function UsuariosPage() {
   const [usuarios, setUsuarios] = useState<Usuario[]>([])
+  const [cursos, setCursos] = useState<Curso[]>([])
   const [selected, setSelected] = useState<Usuario | null>(null)
   const [form, setForm] = useState<UserForm>(emptyForm)
   const [senha, setSenha] = useState('')
   const [notice, setNotice] = useState('')
   const request = useAsync()
   const listRequest = useAsync()
+  const cursosRequest = useAsync()
   const { run: runList } = listRequest
+  const { run: runCursos } = cursosRequest
 
   const loadUsuarios = useCallback(
     () => runList(() => api.get<Usuario[]>('/usuarios')).then((result) => {
@@ -48,6 +54,12 @@ export function UsuariosPage() {
     void loadUsuarios()
   }, [loadUsuarios])
 
+  useEffect(() => {
+    void runCursos(() => api.get<Curso[]>('/cursos')).then((result) => {
+      if (result) setCursos(result)
+    })
+  }, [runCursos])
+
   function beginEdit(usuario: Usuario) {
     setSelected(usuario)
     setForm({
@@ -55,6 +67,7 @@ export function UsuariosPage() {
       nome: usuario.nome,
       email: usuario.email,
       papel: usuario.papel,
+      cursoId: usuario.cursoId ?? '',
       matricula: usuario.matricula ?? '',
       curso: usuario.curso ?? '',
       departamento: usuario.departamento ?? '',
@@ -80,7 +93,9 @@ export function UsuariosPage() {
       email: form.email.trim(),
       papel: form.papel,
     }
+    if (form.cursoId) body.cursoId = form.cursoId
     for (const name of ['matricula', 'curso', 'departamento', 'cargo'] as const) {
+      if (name === 'curso' && form.papel === 'ALUNO' && form.cursoId) continue
       const value = form[name].trim()
       if (value) body[name] = value
     }
@@ -135,6 +150,7 @@ export function UsuariosPage() {
         <p><Link className={styles.back} to="/secretaria/usuarios/novo">Cadastrar novo usuário</Link></p>
 
         {error && <p className={styles.error} role="alert">{error.message}</p>}
+        {cursosRequest.error && <p className={styles.error} role="alert">{cursosRequest.error.message}</p>}
         {notice && <p className={styles.success} role="status">{notice}</p>}
 
         {listRequest.loading && usuarios.length === 0 && <p role="status">Carregando usuários...</p>}
@@ -145,7 +161,7 @@ export function UsuariosPage() {
           <div className={styles.tableWrap}>
             <table className={styles.table}>
               <thead>
-                <tr><th>Nome</th><th>Login</th><th>E-mail</th><th>Papel</th><th>Status</th><th>Ações</th></tr>
+                <tr><th>Nome</th><th>Login</th><th>E-mail</th><th>Papel</th><th>Curso</th><th>Status</th><th>Ações</th></tr>
               </thead>
               <tbody>
                 {usuarios.map((usuario) => (
@@ -154,6 +170,7 @@ export function UsuariosPage() {
                     <td>{usuario.login}</td>
                     <td>{usuario.email}</td>
                     <td>{usuario.papel}</td>
+                    <td>{usuario.curso ?? cursos.find((course) => course.id === usuario.cursoId)?.nome ?? '—'}</td>
                     <td>
                       <span className={usuario.ativo ? styles.statusActive : styles.statusInactive}>
                         {usuario.ativo ? 'Ativo' : 'Inativo'}
@@ -209,6 +226,9 @@ export function UsuariosPage() {
                   {request.error?.campos?.papel && <span className={styles.fieldError}>{request.error.campos.papel}</span>}
                 </div>
                 {(['matricula', 'curso', 'departamento', 'cargo'] as const).map((field) => (
+                  field === 'curso' && form.papel === 'ALUNO'
+                    ? null
+                    :
                   <div className={styles.field} key={field}>
                     <label htmlFor={`user-${field}`}>{field[0].toUpperCase() + field.slice(1)}</label>
                     <input
@@ -221,6 +241,36 @@ export function UsuariosPage() {
                     )}
                   </div>
                 ))}
+                {form.papel === 'ALUNO' && (
+                  <div className={styles.field}>
+                    <label htmlFor="user-cursoId">Curso associado</label>
+                    <select
+                      id="user-cursoId"
+                      value={form.cursoId}
+                      disabled={cursosRequest.loading}
+                      onChange={(event) => {
+                        const selectedCourse = cursos.find((course) => course.id === event.target.value)
+                        setForm((current) => ({
+                          ...current,
+                          cursoId: event.target.value,
+                          curso: selectedCourse?.nome ?? current.curso,
+                        }))
+                      }}
+                    >
+                      <option value="">Sem associação</option>
+                      {cursos.map((curso) => (
+                        <option value={curso.id} key={curso.id}>{curso.nome}</option>
+                      ))}
+                    </select>
+                    {request.error?.campos?.cursoId && (
+                      <span className={styles.fieldError}>{request.error.campos.cursoId}</span>
+                    )}
+                    {!form.cursoId && form.curso && (
+                      <span className={styles.muted}>Curso legado: {form.curso}. Associe-o selecionando um curso.</span>
+                    )}
+                    {cursosRequest.loading && <span role="status">Carregando cursos...</span>}
+                  </div>
+                )}
               </div>
               <div className={styles.actions}>
                 <button className={styles.button} disabled={request.loading} type="submit">

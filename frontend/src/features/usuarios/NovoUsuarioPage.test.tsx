@@ -18,6 +18,9 @@ function openRegistrationAs(papel: 'SECRETARIA' | 'ALUNO' = 'SECRETARIA') {
         papel,
       }),
     ),
+    http.get('/api/cursos', () =>
+      HttpResponse.json([{ id: 'curso-1', nome: 'Engenharia', numeroCreditos: 180 }]),
+    ),
   )
 
   const router = createMemoryRouter(createAppRoutes(), {
@@ -41,6 +44,8 @@ async function fillRequiredFields() {
     target: { value: 'aluno@example.edu' },
   })
   fireEvent.change(screen.getByLabelText('Papel *'), { target: { value: 'ALUNO' } })
+  await screen.findByRole('option', { name: 'Engenharia' })
+  fireEvent.change(await screen.findByLabelText('Curso *'), { target: { value: 'curso-1' } })
   fireEvent.change(screen.getByLabelText('Senha *'), { target: { value: 'senha-segura' } })
 }
 
@@ -77,6 +82,7 @@ describe('cadastro de usuário pela secretaria', () => {
       email: 'aluno@example.edu',
       papel: 'ALUNO',
       senha: 'senha-segura',
+      cursoId: 'curso-1',
       matricula: '2026001',
     })
   })

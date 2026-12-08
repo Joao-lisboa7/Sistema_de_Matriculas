@@ -18,6 +18,19 @@ export interface Disciplina {
   situacao: string
 }
 
+export interface DisciplinaOfertada {
+  semestreId: string
+  semestreAno: number
+  semestrePeriodo: number
+  id: string
+  codigo: string
+  nome: string
+  creditos: number
+  vagasRestantes: number
+  tipo: 'OBRIGATORIA' | 'OPTATIVA'
+  inscricoesEncerradas: boolean
+}
+
 export interface DisciplinaRequest {
   codigo: string
   nome: string

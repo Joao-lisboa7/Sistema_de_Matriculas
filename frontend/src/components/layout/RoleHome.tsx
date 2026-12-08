@@ -24,6 +24,13 @@ export function RoleHome({ papel }: { papel: Papel }) {
             <Link className={styles.action} to="/secretaria/usuarios">Usuários</Link>
           </nav>
         )}
+        {papel === 'ALUNO' && (
+          <nav className={styles.actions} aria-label="Funcionalidades do aluno">
+            <Link className={styles.action} to="/aluno/disciplinas-ofertadas">
+              Disciplinas ofertadas
+            </Link>
+          </nav>
+        )}
       </section>
     </main>
   )
