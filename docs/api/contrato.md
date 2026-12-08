@@ -74,3 +74,13 @@ Cada semestre possui no máximo um período. Datas são ISO `YYYY-MM-DD`; `dataI
 | `GET /api/aluno/disciplinas-ofertadas` | `ALUNO` | — | 200 lista `{ semestreId, semestreAno, semestrePeriodo, id, codigo, nome, creditos, vagasRestantes, tipo, inscricoesEncerradas }` | 401; 403; 409 aluno sem curso associado |
 
 A lista contém as disciplinas do currículo de cada semestre cujo período estiver aberto e dentro do intervalo de datas; sem períodos ativos, retorna `200 []`. `semestreId`, `semestreAno` e `semestrePeriodo` identificam a oferta para a matrícula. `tipo` é `OBRIGATORIA` quando `disciplina.cursoId` corresponde ao `cursoId` do aluno e `OPTATIVA` caso contrário. `vagasRestantes` é `max(0, limiteVagas - matriculas ATIVAS da disciplina naquele semestre)`, com limite 60. `inscricoesEncerradas` é verdadeiro quando a disciplina está `ENCERRADA` ou atinge 60 matrículas ativas.
+
+## Fase 2D — Matrícula e cancelamento (UC03/UC04)
+
+| Método e rota | Acesso | Entrada | Sucesso | Erros |
+|---|---|---|---|---|
+| `GET /api/aluno/semestres/{semestreId}/matriculas` | `ALUNO` | — | 200 lista de matrículas ativas `{ id, disciplinaId, nome, tipo, situacao }` | 401; 403; 404 semestre inexistente |
+| `POST /api/aluno/semestres/{semestreId}/matriculas` | `ALUNO` | `{ disciplinaIds }` (lista não vazia) | 201 lista `{ id, disciplinaId, nome, tipo, situacao: "ATIVA" }` | 400 lista/limite inválido; 401; 403; 404 semestre/disciplina inexistente; 409 período fechado, aluno sem curso, disciplina fora do currículo, duplicidade, disciplina encerrada ou sem vaga |
+| `DELETE /api/aluno/matriculas/{matriculaId}` | `ALUNO` | — | 200 matrícula com `situacao: "CANCELADA"` | 401; 403 matrícula alheia; 404 inexistente; 409 período fechado ou já cancelada |
+
+O POST valida o lote inteiro antes de gravar, sem matrícula parcial. No semestre, cada aluno pode manter no máximo 4 disciplinas `OBRIGATORIA` e 2 `OPTATIVA`; a validação considera as matrículas ativas existentes e as solicitadas. O aluno só pode matricular disciplinas do currículo de semestre com período aberto e dentro das datas, sem duplicar IDs no lote ou exceder 60 matrículas ativas por disciplina. Matrículas canceladas não ocupam vaga nem contam para os limites; solicitar novamente a mesma disciplina reativa o registro existente se todas as regras ainda forem satisfeitas. O cancelamento altera o estado para `CANCELADA`, preservando o registro e liberando a vaga.

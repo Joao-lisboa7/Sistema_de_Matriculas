@@ -19,9 +19,9 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] São exibidas apenas disciplinas do semestre com período de matrícula aberto.
-- [ ] Para cada disciplina, são exibidos nome, créditos, vagas restantes e se é obrigatória ou optativa.
-- [ ] Disciplinas com 60 alunos inscritos aparecem como encerradas.
+- [x] São exibidas apenas disciplinas do semestre com período de matrícula aberto.
+- [x] Para cada disciplina, são exibidos nome, créditos, vagas restantes e se é obrigatória ou optativa.
+- [x] Disciplinas com 60 alunos inscritos aparecem como encerradas.
 
 ## UC03: Matricular-se em disciplinas
 
