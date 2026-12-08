@@ -52,3 +52,17 @@ Todas as rotas abaixo exigem sessão autenticada como `SECRETARIA` e CSRF confor
 Cursos requerem `nome` não vazio e `numeroCreditos` positivo. Disciplinas requerem código único, nome não vazio, créditos positivos e curso existente; vagas máximas (60) e mínimo (3) seguem os valores do domínio. `ano` e `periodo` são inteiros; como as histórias e o diagrama não definem uma faixa válida para `periodo`, não restringir a valores convencionais (por exemplo, 1 ou 2). Semestres são identificados unicamente por `{ ano, periodo }`; o currículo não pode repetir disciplina nem referenciar disciplina inexistente. Exclusões não removem dados já referenciados.
 
 As alterações de usuário preservam as regras da Fase 1: login único, senha armazenada com BCrypt e autorização aplicada no backend.
+
+## Fase 2B — Período de matrículas
+
+Todas as rotas abaixo exigem sessão autenticada como `SECRETARIA` e CSRF conforme a seção Autenticação. Erros seguem o formato comum: `400` validação, `401` sem sessão, `403` papel incorreto, `404` recurso inexistente e `409` conflito.
+
+| Método e rota | Entrada | Sucesso | Erros adicionais |
+|---|---|---|---|
+| `GET /api/periodos-matricula` | — | 200 lista `{ id, semestreId, dataInicio, dataFim, aberto }` | — |
+| `POST /api/periodos-matricula` | `{ semestreId, dataInicio, dataFim }` | 201 período criado fechado `{ id, semestreId, dataInicio, dataFim, aberto }` | 409 semestre já possui período |
+| `PUT /api/periodos-matricula/{periodoId}` | `{ dataInicio, dataFim }` | 200 período atualizado | 409 período aberto |
+| `POST /api/periodos-matricula/{periodoId}/abrir` | vazio | 200 período aberto | 409 período já aberto |
+| `POST /api/periodos-matricula/{periodoId}/encerrar` | vazio | 200 período encerrado | 409 período já encerrado |
+
+Cada semestre possui no máximo um período. Datas são ISO `YYYY-MM-DD`; `dataInicio` deve ser anterior ou igual a `dataFim`. O cadastro inicia fechado; só períodos fechados podem ter as datas alteradas. Matrículas e cancelamentos só serão aceitos quando o período estiver aberto e a data atual estiver dentro do intervalo inclusivo. O encerramento do período será integrado ao processamento UC09 no bloco 2F.
