@@ -33,7 +33,7 @@ Dec 3, 2026 · @João Pedro
 - [x] São aceitas no máximo 4 matrículas como obrigatórias (1ª opção) e 2 como optativas (alternativas).
 - [x] Não é permitido matricular-se em disciplina com 60 alunos inscritos ou com inscrições encerradas.
 - [x] Não é permitido matricular-se duas vezes na mesma disciplina.
-- [ ] Ao concluir a inscrição no semestre, o sistema dispara a notificação ao sistema de cobranças (UC10).
+- [x] Ao concluir a inscrição no semestre, o sistema dispara a notificação ao sistema de cobranças (UC10).
 
 ## UC04: Cancelar matrícula
 
@@ -100,6 +100,6 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] A notificação é enviada após a conclusão da inscrição do aluno no semestre.
-- [ ] A notificação contém identificador do aluno, semestre e disciplinas matriculadas.
-- [ ] Falhas de envio são registradas para nova tentativa.
+- [x] A notificação é enviada após a conclusão da inscrição do aluno no semestre.
+- [x] A notificação contém identificador do aluno, semestre e disciplinas matriculadas.
+- [x] Falhas de envio são registradas para nova tentativa.
