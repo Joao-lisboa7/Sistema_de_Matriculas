@@ -18,6 +18,11 @@ import com.sistemadematriculas.backend.matricula.dto.MatriculaRequest;
 import com.sistemadematriculas.backend.matricula.enums.SituacaoMatricula;
 import com.sistemadematriculas.backend.matricula.enums.TipoMatricula;
 import com.sistemadematriculas.backend.matricula.service.MatriculaService;
+import com.sistemadematriculas.backend.professor.dto.DisciplinaProfessorResponse;
+import com.sistemadematriculas.backend.professor.service.ProfessorDisciplinaService;
+import com.sistemadematriculas.backend.semestre.dto.AtribuicaoDocenteResponse;
+import com.sistemadematriculas.backend.semestre.dto.SubstituirAtribuicoesDocentesRequest;
+import com.sistemadematriculas.backend.semestre.service.AtribuicaoDocenteService;
 import com.sistemadematriculas.backend.curso.service.CursoService;
 import com.sistemadematriculas.backend.disciplina.service.DisciplinaService;
 import com.sistemadematriculas.backend.infra.SecurityConfig;
@@ -78,6 +83,12 @@ class AuthApiTests {
 
     @MockitoBean
     private MatriculaService matriculaService;
+
+    @MockitoBean
+    private AtribuicaoDocenteService atribuicaoDocenteService;
+
+    @MockitoBean
+    private ProfessorDisciplinaService professorDisciplinaService;
 
     private Usuario secretaria;
 
@@ -351,6 +362,54 @@ class AuthApiTests {
                         .header("X-XSRF-TOKEN", CSRF_TOKEN))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.situacao").value("CANCELADA"));
+    }
+
+    @Test
+    void secretariaGerenciaAtribuicoesComCsrfEProfessorConsultaSomenteSuaSessao() throws Exception {
+        mockMvc.perform(get("/api/semestres/sem-1/atribuicoes-docentes"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/semestres/sem-1/atribuicoes-docentes")
+                        .with(user("professor").roles("PROFESSOR")))
+                .andExpect(status().isForbidden());
+
+        when(atribuicaoDocenteService.listar("sem-1"))
+                .thenReturn(java.util.List.of(new AtribuicaoDocenteResponse("disc-1", "prof-1", "Professor")));
+        mockMvc.perform(get("/api/semestres/sem-1/atribuicoes-docentes")
+                        .with(user("secretaria").roles("SECRETARIA")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].professorNome").value("Professor"));
+
+        when(atribuicaoDocenteService.substituir(
+                        org.mockito.ArgumentMatchers.eq("sem-1"),
+                        any(SubstituirAtribuicoesDocentesRequest.class)))
+                .thenReturn(java.util.List.of(new AtribuicaoDocenteResponse("disc-1", "prof-1", "Professor")));
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/semestres/sem-1/atribuicoes-docentes")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"atribuicoes\":[]}"))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .put("/api/semestres/sem-1/atribuicoes-docentes")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"atribuicoes\":[{\"disciplinaId\":\"disc-1\",\"professorId\":\"prof-1\"}]}"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/professor/disciplinas"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/professor/disciplinas")
+                        .with(user("aluno").roles("ALUNO")))
+                .andExpect(status().isForbidden());
+        when(professorDisciplinaService.listar("professor")).thenReturn(java.util.List.of(
+                new DisciplinaProfessorResponse("sem-1", 2026, 1, "disc-1", "CS1", "Fundamentos", java.util.List.of(), 0)));
+        mockMvc.perform(get("/api/professor/disciplinas")
+                        .with(user("professor").roles("PROFESSOR")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].totalAlunos").value(0));
+        org.mockito.Mockito.verify(professorDisciplinaService).listar("professor");
     }
 
     private Cookie csrfCookie() {
