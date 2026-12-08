@@ -65,7 +65,7 @@ Todas as rotas abaixo exigem sessão autenticada como `SECRETARIA` e CSRF confor
 | `POST /api/periodos-matricula/{periodoId}/abrir` | vazio | 200 período aberto | 409 período já aberto |
 | `POST /api/periodos-matricula/{periodoId}/encerrar` | vazio | 200 período encerrado | 409 período já encerrado |
 
-Cada semestre possui no máximo um período. Datas são ISO `YYYY-MM-DD`; `dataInicio` deve ser anterior ou igual a `dataFim`. O cadastro inicia fechado; só períodos fechados podem ter as datas alteradas. Matrículas e cancelamentos só serão aceitos quando o período estiver aberto e a data atual estiver dentro do intervalo inclusivo. O encerramento do período será integrado ao processamento UC09 no bloco 2F.
+Cada semestre possui no máximo um período. Datas são ISO `YYYY-MM-DD`; `dataInicio` deve ser anterior ou igual a `dataFim`. O cadastro inicia fechado; só períodos fechados podem ter as datas alteradas. Matrículas e cancelamentos só serão aceitos quando o período estiver aberto e a data atual estiver dentro do intervalo inclusivo. O encerramento do período executa o processamento UC09.
 
 ## Fase 2C — Consultar disciplinas ofertadas
 
@@ -73,7 +73,7 @@ Cada semestre possui no máximo um período. Datas são ISO `YYYY-MM-DD`; `dataI
 |---|---|---|---|---|
 | `GET /api/aluno/disciplinas-ofertadas` | `ALUNO` | — | 200 lista `{ semestreId, semestreAno, semestrePeriodo, id, codigo, nome, creditos, vagasRestantes, tipo, inscricoesEncerradas }` | 401; 403; 409 aluno sem curso associado |
 
-A lista contém as disciplinas do currículo de cada semestre cujo período estiver aberto e dentro do intervalo de datas; sem períodos ativos, retorna `200 []`. `semestreId`, `semestreAno` e `semestrePeriodo` identificam a oferta para a matrícula. `tipo` é `OBRIGATORIA` quando `disciplina.cursoId` corresponde ao `cursoId` do aluno e `OPTATIVA` caso contrário. `vagasRestantes` é `max(0, limiteVagas - matriculas ATIVAS da disciplina naquele semestre)`, com limite 60. `inscricoesEncerradas` é verdadeiro quando a disciplina está `ENCERRADA` ou atinge 60 matrículas ativas.
+A lista contém as disciplinas do currículo de cada semestre cujo período estiver aberto e dentro do intervalo de datas; sem períodos ativos, retorna `200 []`. `semestreId`, `semestreAno` e `semestrePeriodo` identificam a oferta para a matrícula. `tipo` é `OBRIGATORIA` quando `disciplina.cursoId` corresponde ao `cursoId` do aluno e `OPTATIVA` caso contrário. `vagasRestantes` é `max(0, limiteVagas - matriculas ATIVAS da disciplina naquele semestre)`, com limite 60. `inscricoesEncerradas` é verdadeiro quando a disciplina está globalmente `ENCERRADA`, a oferta do semestre já foi processada ou atinge 60 matrículas ativas.
 
 ## Fase 2D — Matrícula e cancelamento (UC03/UC04)
 
@@ -94,3 +94,12 @@ O POST valida o lote inteiro antes de gravar, sem matrícula parcial. No semestr
 | `GET /api/professor/disciplinas` | `PROFESSOR` | — | 200 lista `{ semestreId, semestreAno, semestrePeriodo, disciplinaId, codigo, nome, alunos: [{ id, nome, matricula? }], totalAlunos }` | 401; 403 |
 
 Cada oferta de disciplina possui no máximo um professor responsável por semestre. A Secretaria só pode atribuir disciplinas que pertençam ao currículo daquele semestre e usuários ativos com papel `PROFESSOR`; omitir uma atribuição na substituição a remove. O professor consulta apenas as atribuições vinculadas ao seu usuário autenticado. `alunos` e `totalAlunos` consideram somente matrículas `ATIVA`; matrículas canceladas não são exibidas nem contadas.
+
+## Fase 2F — Processar disciplinas e avisar alunos (UC09)
+
+| Método e rota | Acesso | Entrada | Sucesso | Erros |
+|---|---|---|---|---|
+| `GET /api/aluno/notificacoes` | `ALUNO` | — | 200 lista `{ id, titulo, mensagem, criadaEm, lida, semestreId?, disciplinaId? }` | 401; 403 |
+| `PATCH /api/aluno/notificacoes/{notificacaoId}/lida` | `ALUNO` | `{ lida: true }` | 200 notificação atualizada | 401; 403 alheia; 404 inexistente |
+
+O encerramento do período processa as disciplinas do currículo do semestre correspondente, contando matrículas `ATIVA`. Com 3 ou mais alunos, a oferta daquele semestre fica `EFETIVADA`; abaixo de 3, fica `CANCELADA`, as matrículas ativas são canceladas e cada aluno afetado recebe uma notificação persistente no sistema. O estado é por semestre, não altera `Disciplina.situacao` global. O processamento e a criação das notificações são idempotentes para o mesmo semestre/disciplina/aluno. O aluno consulta apenas as próprias notificações.
