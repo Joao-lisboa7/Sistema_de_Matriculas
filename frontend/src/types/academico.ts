@@ -95,3 +95,17 @@ export interface DisciplinaProfessor {
   alunos: AlunoMatriculadoProfessor[]
   totalAlunos: number
 }
+
+export interface NotificacaoAluno {
+  id: string
+  titulo: string
+  mensagem: string
+  criadaEm: string
+  lida: boolean
+  semestreId?: string
+  disciplinaId?: string
+}
+
+export interface NotificacaoLidaRequest {
+  lida: true
+}

@@ -100,6 +100,14 @@ export function createAppRoutes(): RouteObject[] {
             ...(papel === 'ALUNO'
               ? [
                   {
+                    path: 'aluno/notificacoes',
+                    lazy: async () => ({
+                      Component: (
+                        await import('../features/aluno/NotificacoesPage')
+                      ).NotificacoesPage,
+                    }),
+                  },
+                  {
                     path: 'aluno/disciplinas-ofertadas',
                     lazy: async () => ({
                       Component: (
