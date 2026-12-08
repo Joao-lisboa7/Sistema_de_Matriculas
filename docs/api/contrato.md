@@ -84,3 +84,13 @@ A lista contém as disciplinas do currículo de cada semestre cujo período esti
 | `DELETE /api/aluno/matriculas/{matriculaId}` | `ALUNO` | — | 200 matrícula com `situacao: "CANCELADA"` | 401; 403 matrícula alheia; 404 inexistente; 409 período fechado ou já cancelada |
 
 O POST valida o lote inteiro antes de gravar, sem matrícula parcial. No semestre, cada aluno pode manter no máximo 4 disciplinas `OBRIGATORIA` e 2 `OPTATIVA`; a validação considera as matrículas ativas existentes e as solicitadas. O aluno só pode matricular disciplinas do currículo de semestre com período aberto e dentro das datas, sem duplicar IDs no lote ou exceder 60 matrículas ativas por disciplina. Matrículas canceladas não ocupam vaga nem contam para os limites; solicitar novamente a mesma disciplina reativa o registro existente se todas as regras ainda forem satisfeitas. O cancelamento altera o estado para `CANCELADA`, preservando o registro e liberando a vaga.
+
+## Fase 2E — Consultar alunos por disciplina (UC05)
+
+| Método e rota | Acesso | Entrada | Sucesso | Erros |
+|---|---|---|---|---|
+| `GET /api/semestres/{semestreId}/atribuicoes-docentes` | `SECRETARIA` | — | 200 lista `{ disciplinaId, professorId, professorNome }` | 401; 403; 404 semestre inexistente |
+| `PUT /api/semestres/{semestreId}/atribuicoes-docentes` | `SECRETARIA` | `{ atribuicoes: [{ disciplinaId, professorId }] }` (substitui o conjunto) | 200 lista atualizada `{ disciplinaId, professorId, professorNome }` | 400 entrada inválida; 401; 403; 404 semestre/disciplina/professor inexistente; 409 disciplina fora do currículo, duplicada ou usuário não é PROFESSOR ativo |
+| `GET /api/professor/disciplinas` | `PROFESSOR` | — | 200 lista `{ semestreId, semestreAno, semestrePeriodo, disciplinaId, codigo, nome, alunos: [{ id, nome, matricula? }], totalAlunos }` | 401; 403 |
+
+Cada oferta de disciplina possui no máximo um professor responsável por semestre. A Secretaria só pode atribuir disciplinas que pertençam ao currículo daquele semestre e usuários ativos com papel `PROFESSOR`; omitir uma atribuição na substituição a remove. O professor consulta apenas as atribuições vinculadas ao seu usuário autenticado. `alunos` e `totalAlunos` consideram somente matrículas `ATIVA`; matrículas canceladas não são exibidas nem contadas.
