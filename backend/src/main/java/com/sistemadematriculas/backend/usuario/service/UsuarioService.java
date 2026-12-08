@@ -2,8 +2,13 @@ package com.sistemadematriculas.backend.usuario.service;
 
 import com.sistemadematriculas.backend.auth.model.Usuario;
 import com.sistemadematriculas.backend.auth.repository.UsuarioRepository;
+import com.sistemadematriculas.backend.usuario.dto.AlterarSenhaUsuarioRequest;
+import com.sistemadematriculas.backend.usuario.dto.AtualizarStatusUsuarioRequest;
+import com.sistemadematriculas.backend.usuario.dto.AtualizarUsuarioRequest;
 import com.sistemadematriculas.backend.usuario.dto.CriarUsuarioRequest;
+import com.sistemadematriculas.backend.usuario.dto.UsuarioAdminResponse;
 import com.sistemadematriculas.backend.usuario.dto.UsuarioResponse;
+import java.util.List;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -50,5 +55,70 @@ public class UsuarioService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com esse login.", exception);
         }
         return new UsuarioResponse(salvo.getId(), salvo.getLogin(), salvo.getNome(), salvo.getEmail(), salvo.getPapel());
+    }
+
+    public List<UsuarioAdminResponse> listar() {
+        return usuarioRepository.findAll().stream().map(this::adminResponse).toList();
+    }
+
+    public UsuarioAdminResponse atualizar(String id, AtualizarUsuarioRequest request) {
+        Usuario usuario = buscarPorId(id);
+        if (usuarioRepository.existsByLoginAndIdNot(request.login(), id)) {
+            throw loginEmUso();
+        }
+
+        usuario.setLogin(request.login());
+        usuario.setNome(request.nome());
+        usuario.setEmail(request.email());
+        usuario.setPapel(request.papel());
+        usuario.setMatricula(request.matricula());
+        usuario.setCurso(request.curso());
+        usuario.setDepartamento(request.departamento());
+        usuario.setCargo(request.cargo());
+
+        try {
+            return adminResponse(usuarioRepository.save(usuario));
+        } catch (DuplicateKeyException exception) {
+            throw loginEmUso(exception);
+        }
+    }
+
+    public UsuarioAdminResponse atualizarStatus(String id, AtualizarStatusUsuarioRequest request) {
+        Usuario usuario = buscarPorId(id);
+        usuario.setAtivo(request.ativo());
+        return adminResponse(usuarioRepository.save(usuario));
+    }
+
+    public void alterarSenha(String id, AlterarSenhaUsuarioRequest request) {
+        Usuario usuario = buscarPorId(id);
+        usuario.setSenhaHash(passwordEncoder.encode(request.senha()));
+        usuarioRepository.save(usuario);
+    }
+
+    private Usuario buscarPorId(String id) {
+        return usuarioRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
+    }
+
+    private ResponseStatusException loginEmUso() {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com esse login.");
+    }
+
+    private ResponseStatusException loginEmUso(DuplicateKeyException cause) {
+        return new ResponseStatusException(HttpStatus.CONFLICT, "Já existe um usuário com esse login.", cause);
+    }
+
+    private UsuarioAdminResponse adminResponse(Usuario usuario) {
+        return new UsuarioAdminResponse(
+                usuario.getId(),
+                usuario.getLogin(),
+                usuario.getNome(),
+                usuario.getEmail(),
+                usuario.getPapel(),
+                usuario.isAtivo(),
+                usuario.getMatricula(),
+                usuario.getCurso(),
+                usuario.getDepartamento(),
+                usuario.getCargo());
     }
 }

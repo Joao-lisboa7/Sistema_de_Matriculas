@@ -11,5 +11,7 @@ public interface UsuarioRepository extends MongoRepository<Usuario, String> {
 
     boolean existsByLogin(String login);
 
+    boolean existsByLoginAndIdNot(String login, String id);
+
     boolean existsByPapel(Papel papel);
 }
