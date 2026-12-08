@@ -19,7 +19,7 @@ Erros usam `{ "mensagem": "texto para o usuário", "campos": { "campo": "motivo"
 | `POST /api/auth/login` | Público | `{ "login", "senha" }` | 200 `{ "id", "nome", "papel" }` | 400 dados inválidos; 401 `"Usuário ou senha inválidos."` para qualquer falha |
 | `POST /api/auth/logout` | Autenticado | Vazio | 204 | 401 |
 | `GET /api/auth/me` | Autenticado | Vazio | 200 `{ "id", "login", "nome", "papel" }` | 401 |
-| `POST /api/usuarios` | `SECRETARIA` | `{ "login", "nome", "email", "papel", "senha", "matricula?", "curso?", "departamento?", "cargo?" }` | 201 `{ "id", "login", "nome", "email", "papel" }` | 400; 401; 403 papel incorreto; 409 login existente |
+| `POST /api/usuarios` | `SECRETARIA` | `{ "login", "nome", "email", "papel", "senha", "matricula?", "cursoId?", "curso?", "departamento?", "cargo?" }` | 201 `{ "id", "login", "nome", "email", "papel" }` | 400; 401; 403 papel incorreto; 409 login existente |
 
 ## Rotas da interface
 
@@ -44,14 +44,14 @@ Todas as rotas abaixo exigem sessão autenticada como `SECRETARIA` e CSRF confor
 | `GET /api/semestres` | — | 200 lista `{ id, ano, periodo, disciplinaIds }` | — |
 | `POST /api/semestres` | `{ ano, periodo }` (inteiros) | 201 `{ id, ano, periodo, disciplinaIds }` | 409 semestre já cadastrado |
 | `PUT /api/semestres/{semestreId}/curriculo` | `{ disciplinaIds }` (substitui o currículo completo) | 200 `{ id, ano, periodo, disciplinaIds }` | 409 disciplina duplicada ou semestre inválido |
-| `GET /api/usuarios` | — | 200 lista `{ id, login, nome, email, papel, ativo, matricula?, curso?, departamento?, cargo? }` | — |
-| `PUT /api/usuarios/{usuarioId}` | `{ login, nome, email, papel, matricula?, curso?, departamento?, cargo? }` | 200 usuário atualizado, sem credenciais | 409 login em uso |
+| `GET /api/usuarios` | — | 200 lista `{ id, login, nome, email, papel, ativo, matricula?, cursoId?, curso?, departamento?, cargo? }` | — |
+| `PUT /api/usuarios/{usuarioId}` | `{ login, nome, email, papel, matricula?, cursoId?, curso?, departamento?, cargo? }` | 200 usuário atualizado, sem credenciais | 409 login em uso |
 | `PATCH /api/usuarios/{usuarioId}/status` | `{ ativo }` | 200 usuário atualizado, sem credenciais | — |
 | `PUT /api/usuarios/{usuarioId}/senha` | `{ senha }` | 204 | — |
 
 Cursos requerem `nome` não vazio e `numeroCreditos` positivo. Disciplinas requerem código único, nome não vazio, créditos positivos e curso existente; vagas máximas (60) e mínimo (3) seguem os valores do domínio. `ano` e `periodo` são inteiros; como as histórias e o diagrama não definem uma faixa válida para `periodo`, não restringir a valores convencionais (por exemplo, 1 ou 2). Semestres são identificados unicamente por `{ ano, periodo }`; o currículo não pode repetir disciplina nem referenciar disciplina inexistente. Exclusões não removem dados já referenciados.
 
-As alterações de usuário preservam as regras da Fase 1: login único, senha armazenada com BCrypt e autorização aplicada no backend.
+As alterações de usuário preservam as regras da Fase 1: login único, senha armazenada com BCrypt e autorização aplicada no backend. `cursoId` referencia `Curso`; para novos usuários ALUNO, é obrigatório e deve apontar para curso existente. O campo textual `curso` é preservado para compatibilidade e preenchido com o nome do curso associado. Alunos antigos sem `cursoId` precisam ser associados pela Secretaria antes de consultar ofertas.
 
 ## Fase 2B — Período de matrículas
 
@@ -66,3 +66,11 @@ Todas as rotas abaixo exigem sessão autenticada como `SECRETARIA` e CSRF confor
 | `POST /api/periodos-matricula/{periodoId}/encerrar` | vazio | 200 período encerrado | 409 período já encerrado |
 
 Cada semestre possui no máximo um período. Datas são ISO `YYYY-MM-DD`; `dataInicio` deve ser anterior ou igual a `dataFim`. O cadastro inicia fechado; só períodos fechados podem ter as datas alteradas. Matrículas e cancelamentos só serão aceitos quando o período estiver aberto e a data atual estiver dentro do intervalo inclusivo. O encerramento do período será integrado ao processamento UC09 no bloco 2F.
+
+## Fase 2C — Consultar disciplinas ofertadas
+
+| Método e rota | Acesso | Entrada | Sucesso | Erros |
+|---|---|---|---|---|
+| `GET /api/aluno/semestres/{semestreId}/disciplinas-ofertadas` | `ALUNO` | — | 200 lista `{ id, codigo, nome, creditos, vagasRestantes, tipo, inscricoesEncerradas }` | 401; 403; 404 semestre inexistente; 409 aluno sem curso associado |
+
+A lista contém as disciplinas do currículo do semestre somente enquanto o respectivo período estiver aberto e dentro do intervalo de datas; fora dele, retorna `200 []`. `tipo` é `OBRIGATORIA` quando `disciplina.cursoId` corresponde ao `cursoId` do aluno e `OPTATIVA` caso contrário. `vagasRestantes` é `max(0, limiteVagas - matriculas ATIVAS da disciplina naquele semestre)`, com limite 60. `inscricoesEncerradas` é verdadeiro quando a disciplina está `ENCERRADA` ou atinge 60 matrículas ativas.
