@@ -72,7 +72,16 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers("/actuator/health").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/usuarios").hasRole("SECRETARIA")
+                        .requestMatchers(
+                                "/api/cursos",
+                                "/api/cursos/**",
+                                "/api/disciplinas",
+                                "/api/disciplinas/**",
+                                "/api/semestres",
+                                "/api/semestres/**",
+                                "/api/usuarios",
+                                "/api/usuarios/**")
+                        .hasRole("SECRETARIA")
                         .anyRequest().authenticated())
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint((request, response, exception) ->

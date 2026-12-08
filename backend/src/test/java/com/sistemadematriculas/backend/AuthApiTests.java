@@ -11,7 +11,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;
+import com.sistemadematriculas.backend.curso.service.CursoService;
+import com.sistemadematriculas.backend.disciplina.service.DisciplinaService;
 import com.sistemadematriculas.backend.infra.SecurityConfig;
+import com.sistemadematriculas.backend.semestre.service.SemestreService;
 import com.sistemadematriculas.backend.usuario.dto.CriarUsuarioRequest;
 import com.sistemadematriculas.backend.usuario.dto.UsuarioResponse;
 import com.sistemadematriculas.backend.usuario.service.UsuarioService;
@@ -47,6 +50,15 @@ class AuthApiTests {
 
     @MockitoBean
     private UsuarioService usuarioService;
+
+    @MockitoBean
+    private CursoService cursoService;
+
+    @MockitoBean
+    private DisciplinaService disciplinaService;
+
+    @MockitoBean
+    private SemestreService semestreService;
 
     private Usuario secretaria;
 
@@ -175,6 +187,32 @@ class AuthApiTests {
                                 """))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.mensagem").value("Já existe um usuário com esse login."));
+    }
+
+    @Test
+    void gestaoAcademicaExigeSecretariaEProtegeEscritaComCsrf() throws Exception {
+        mockMvc.perform(get("/api/cursos"))
+                .andExpect(status().isUnauthorized());
+
+        mockMvc.perform(get("/api/cursos").with(user("professor").roles("PROFESSOR")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/cursos")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nome\":\"Computação\",\"numeroCreditos\":120}"))
+                .andExpect(status().isForbidden());
+
+        when(cursoService.criar(any())).thenReturn(
+                new com.sistemadematriculas.backend.curso.dto.CursoResponse("curso-1", "Computação", 120));
+        mockMvc.perform(post("/api/cursos")
+                        .with(user("secretaria").roles("SECRETARIA"))
+                        .cookie(csrfCookie())
+                        .header("X-XSRF-TOKEN", CSRF_TOKEN)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nome\":\"Computação\",\"numeroCreditos\":120}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value("curso-1"));
     }
 
     private Cookie csrfCookie() {
