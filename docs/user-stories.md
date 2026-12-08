@@ -8,10 +8,10 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] O login exige usuário e senha.
-- [ ] A senha é validada contra a credencial armazenada.
-- [ ] Credenciais inválidas são rejeitadas com mensagem genérica.
-- [ ] Cada perfil acessa apenas as funcionalidades correspondentes.
+- [x] O login exige usuário e senha.
+- [x] A senha é validada contra a credencial armazenada.
+- [x] Credenciais inválidas são rejeitadas com mensagem genérica.
+- [x] Cada perfil acessa apenas as funcionalidades correspondentes.
 
 ## UC02: Consultar disciplinas ofertadas
 
@@ -60,9 +60,9 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] É possível definir data de início e fim do período para o semestre.
-- [ ] Não há matrículas nem cancelamentos fora do período aberto.
-- [ ] Ao encerrar o período, o sistema executa o processamento de disciplinas (UC09).
+- [x] É possível definir data de início e fim do período para o semestre.
+- [x] Não há matrículas nem cancelamentos fora do período aberto.
+- [x] Ao encerrar o período, o sistema executa o processamento de disciplinas (UC09).
 
 ## UC07: Gerenciar currículo do semestre
 
@@ -70,9 +70,9 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] Cada curso possui nome e número de créditos.
-- [ ] Cada curso é composto por diversas disciplinas.
-- [ ] Cada semestre possui um currículo com as disciplinas ofertadas.
+- [x] Cada curso possui nome e número de créditos.
+- [x] Cada curso é composto por diversas disciplinas.
+- [x] Cada semestre possui um currículo com as disciplinas ofertadas.
 
 ## UC08: Gerenciar usuários
 
@@ -80,9 +80,9 @@ Dec 3, 2026 · @João Pedro
 
 **Critérios de aceitação:**
 
-- [ ] É possível cadastrar, alterar e desativar alunos e professores.
-- [ ] Cada usuário recebe credencial de acesso (usuário e senha).
-- [ ] A senha é armazenada de forma protegida, nunca em texto puro.
+- [x] É possível cadastrar, alterar e desativar alunos e professores.
+- [x] Cada usuário recebe credencial de acesso (usuário e senha).
+- [x] A senha é armazenada de forma protegida, nunca em texto puro.
 
 ## UC09: Efetivar ou cancelar disciplinas ao fim do período
 
