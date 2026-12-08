@@ -1,5 +1,5 @@
 import { http, HttpResponse } from 'msw'
-import type { AuthUser, Papel } from '../types/auth'
+import type { AuthUser, Papel } from '../../types/auth'
 
 const testAccounts: Record<string, Papel> = {
   aluno: 'ALUNO',

@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vitest'
 import { setupServer } from 'msw/node'
-import { handlers, resetMockSession } from '../mocks/handlers'
+import { handlers, resetMockSession } from './mocks/handlers'
 
 export const server = setupServer(...handlers)
 

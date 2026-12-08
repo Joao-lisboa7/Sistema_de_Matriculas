@@ -11,6 +11,12 @@ export function LoginPage() {
   const request = useAsync()
   const [login, setLogin] = useState('')
   const [senha, setSenha] = useState('')
+  const error = request.error ?? sessionError
+  const errorMessage = error
+    ? error.status > 0
+      ? `HTTP ${error.status} — ${error.message}`
+      : error.message
+    : null
 
   useEffect(() => {
     if (user) navigate(`/${user.papel.toLowerCase()}`, { replace: true })
@@ -55,11 +61,7 @@ export function LoginPage() {
             onChange={(event) => setSenha(event.target.value)}
           />
 
-          {(request.error || sessionError) && (
-            <p className={styles.error} role="alert">
-              {(request.error ?? sessionError)?.message}
-            </p>
-          )}
+          {errorMessage && <p className={styles.error} role="alert">{errorMessage}</p>}
           <button type="submit" disabled={sessionLoading || request.loading}>
             {request.loading ? 'Entrando...' : 'Entrar'}
           </button>

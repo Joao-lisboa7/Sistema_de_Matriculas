@@ -3,12 +3,13 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './App'
 import { AuthProvider } from './features/auth/AuthContext'
+import { clearMswWorker } from './app/clearMswWorker'
 
 async function startApplication() {
-  if (import.meta.env.DEV && import.meta.env.VITE_USE_MSW !== 'false') {
-    const { worker } = await import('./mocks/browser')
-    await worker.start({ onUnhandledFrame: 'bypass' })
-  }
+  const serviceWorkerContainer =
+    'serviceWorker' in navigator ? navigator.serviceWorker : undefined
+  const canRender = await clearMswWorker(serviceWorkerContainer)
+  if (!canRender) return
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
