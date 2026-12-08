@@ -62,6 +62,12 @@ export function createAppRoutes(): RouteObject[] {
                     }),
                   },
                   {
+                    path: 'secretaria/periodos',
+                    lazy: async () => ({
+                      Component: (await import('../features/periodos/PeriodosPage')).PeriodosPage,
+                    }),
+                  },
+                  {
                     path: 'secretaria/usuarios/novo',
                     lazy: async () => ({
                       Component: (

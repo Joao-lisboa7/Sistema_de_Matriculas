@@ -20,6 +20,7 @@ export function RoleHome({ papel }: { papel: Papel }) {
             <Link className={styles.action} to="/secretaria/cursos">Cursos</Link>
             <Link className={styles.action} to="/secretaria/disciplinas">Disciplinas</Link>
             <Link className={styles.action} to="/secretaria/semestres">Semestres e currículo</Link>
+            <Link className={styles.action} to="/secretaria/periodos">Períodos de matrícula</Link>
             <Link className={styles.action} to="/secretaria/usuarios">Usuários</Link>
           </nav>
         )}
