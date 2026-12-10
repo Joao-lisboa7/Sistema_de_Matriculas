@@ -363,9 +363,8 @@ Conteúdo de `docs/user-stories.md`.
 
 Não há imagens SVG ou PNG dos diagramas em `docs/diagrams/`.
 
-| Diagrama | Situação |
+| Diagrama | Link |
 | :--- | :--- |
-| Casos de uso | Pendente. Não há imagem nem arquivo fonte em `docs/diagrams/`. |
 | Classes | Arquivo fonte em PDF: <a href="docs/diagrams/class-diagram.pdf">class-diagram.pdf</a>.|
 
 
