@@ -4,7 +4,7 @@ import com.sistemadematriculas.backend.auth.dto.AuthMeResponse;
 import com.sistemadematriculas.backend.auth.dto.AuthResponse;
 import com.sistemadematriculas.backend.auth.dto.LoginRequest;
 import com.sistemadematriculas.backend.auth.model.Usuario;
-import com.sistemadematriculas.backend.infra.dto.ApiError;
+import com.sistemadematriculas.backend.exception.ApiError;
 import com.sistemadematriculas.backend.usuario.service.UsuarioService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;

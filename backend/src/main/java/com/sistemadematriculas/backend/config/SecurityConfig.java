@@ -1,7 +1,7 @@
-package com.sistemadematriculas.backend.infra;
+package com.sistemadematriculas.backend.config;
 
 import com.sistemadematriculas.backend.auth.service.UsuarioUserDetailsService;
-import com.sistemadematriculas.backend.infra.dto.ApiError;
+import com.sistemadematriculas.backend.exception.ApiError;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;

@@ -1,4 +1,4 @@
-package com.sistemadematriculas.backend.infra;
+package com.sistemadematriculas.backend.config;
 
 import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;

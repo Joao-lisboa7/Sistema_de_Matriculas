@@ -1,6 +1,5 @@
-package com.sistemadematriculas.backend.infra;
+package com.sistemadematriculas.backend.exception;
 
-import com.sistemadematriculas.backend.infra.dto.ApiError;
 import java.util.Map;
 import java.util.stream.Collectors;
 import org.springframework.dao.DuplicateKeyException;

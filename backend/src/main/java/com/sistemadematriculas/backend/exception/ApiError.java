@@ -1,4 +1,4 @@
-package com.sistemadematriculas.backend.infra.dto;
+package com.sistemadematriculas.backend.exception;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import java.util.Map;

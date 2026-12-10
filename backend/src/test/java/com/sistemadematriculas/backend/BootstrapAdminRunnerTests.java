@@ -10,7 +10,8 @@ import static org.mockito.Mockito.when;
 import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;
 import com.sistemadematriculas.backend.auth.repository.UsuarioRepository;
-import com.sistemadematriculas.backend.infra.BootstrapAdminRunner;
+import com.sistemadematriculas.backend.config.BootstrapAdminRunner;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.DefaultApplicationArguments;

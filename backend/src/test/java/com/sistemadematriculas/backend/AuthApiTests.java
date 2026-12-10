@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.sistemadematriculas.backend.auth.enums.Papel;
 import com.sistemadematriculas.backend.auth.model.Usuario;
+import com.sistemadematriculas.backend.config.SecurityConfig;
 import com.sistemadematriculas.backend.aluno.dto.DisciplinaOfertadaResponse;
 import com.sistemadematriculas.backend.aluno.service.DisciplinaOfertadaService;
 import com.sistemadematriculas.backend.matricula.dto.MatriculaResponse;
@@ -27,7 +28,6 @@ import com.sistemadematriculas.backend.semestre.dto.SubstituirAtribuicoesDocente
 import com.sistemadematriculas.backend.semestre.service.AtribuicaoDocenteService;
 import com.sistemadematriculas.backend.curso.service.CursoService;
 import com.sistemadematriculas.backend.disciplina.service.DisciplinaService;
-import com.sistemadematriculas.backend.infra.SecurityConfig;
 import com.sistemadematriculas.backend.periodo.dto.CriarPeriodoMatriculaRequest;
 import com.sistemadematriculas.backend.periodo.dto.PeriodoMatriculaResponse;
 import com.sistemadematriculas.backend.periodo.service.PeriodoMatriculaService;
