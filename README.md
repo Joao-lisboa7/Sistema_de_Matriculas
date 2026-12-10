@@ -239,6 +239,20 @@ Estrutura em `frontend/src`:
 
 Pastas geradas, como `target/`, `node_modules/` e `dist/`, e o arquivo `backend/.env` não são listados.
 
+## Capturas de tela
+
+### Gestão de usuários
+
+<img src="docs/images/secretaria-usuarios.png" alt="Tela de gestão de usuários da Secretaria" width="100%">
+
+Rota: `/secretaria/usuarios`
+
+### Semestres e currículo
+
+<img src="docs/images/secretaria-semestres-curriculo.png" alt="Tela de semestres e currículo da Secretaria" width="100%">
+
+Rota: `/secretaria/semestres`
+
 ## Histórias de usuário
 
 Conteúdo de `docs/user-stories.md`.
