@@ -366,9 +366,8 @@ Não há imagens SVG ou PNG dos diagramas em `docs/diagrams/`.
 | Diagrama | Situação |
 | :--- | :--- |
 | Casos de uso | Pendente. Não há imagem nem arquivo fonte em `docs/diagrams/`. |
-| Classes | Arquivo fonte em PDF: <a href="docs/diagrams/class-diagram.pdf">class-diagram.pdf</a>. Não há SVG ou PNG para exibição no README. |
+| Classes | Arquivo fonte em PDF: <a href="docs/diagrams/class-diagram.pdf">class-diagram.pdf</a>.|
 
-Ação necessária: exportar os dois diagramas para SVG ou PNG, ou fornecer os fontes PlantUML ou Mermaid em `docs/diagrams/`.
 
 ## Contrato da API
 
