@@ -41,12 +41,12 @@ Contexto permanente. A tarefa atual (IDs, entregas e gate) vem no briefing do or
 ## 4. Padrões obrigatórios
 
 ### Arquitetura
-- Pacotes por feature: `auth`, `usuario`, `curso`, `disciplina`, `periodo`, `matricula`, `cobranca`, `infra`.
+- Pacotes por feature: `auth`, `usuario`, `curso`, `disciplina`, `periodo`, `matricula`, `cobranca`; configurações transversais em `config` e erros em `exception`.
 - Subpacotes (`controller`, `service`, `repository`, `dto`, `model`, `enums`) só quando houver arquivos.
 - Fluxo: controller → service → repository. Controller nunca acessa repository.
 - Regras de negócio ficam no service, nunca no controller.
 - Entidades não saem na API. Usar DTOs separados para request e response.
-- `infra` guarda configuração transversal: segurança, Mongo, tratamento global de erros.
+- `config` guarda configurações transversais, incluindo segurança e bootstrap inicial; `exception` contém o formato e o tratamento global de erros.
 
 ### Usuário e autenticação
 - Coleção única `usuarios` com campo `papel` (SECRETARIA, PROFESSOR, ALUNO).
@@ -65,7 +65,7 @@ Contexto permanente. A tarefa atual (IDs, entregas e gate) vem no briefing do or
 - Notificação de cobrança: `ServicoMatricula` publica evento com `ApplicationEventPublisher`. Um listener chama a interface `NotificadorCobranca`. Falhas são gravadas em `notificacoes_pendentes` para nova tentativa.
 
 ### Erros
-- Formato único `{ "mensagem", "campos"? }`, tratado por `@RestControllerAdvice` em `infra`.
+- Formato único `{ "mensagem", "campos"? }`, tratado por `@RestControllerAdvice` em `exception`.
 
 ### Modelo e código
 - Stubs: quando a tarefa pedir, criar classes, atributos e métodos do diagrama com corpo `throw new UnsupportedOperationException()`.

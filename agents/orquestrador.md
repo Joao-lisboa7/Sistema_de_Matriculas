@@ -51,7 +51,7 @@ Ler cada fonte uma vez. Repassar aos subagentes **caminhos e seções**, nunca d
 Os agentes devem seguir estas decisões sem reabri-las.
 
 - Estrutura do repositório: `backend/`, `frontend/`, `docs/` (diagramas e contrato), `README.md`, `.gitignore` na raiz.
-- Backend por feature, com camadas internas: `auth`, `usuario`, `curso`, `disciplina`, `periodo`, `matricula`, `cobranca`, `infra`.
+- Backend por feature, com camadas internas: `auth`, `usuario`, `curso`, `disciplina`, `periodo`, `matricula`, `cobranca`; configurações transversais em `config` e erros em `exception`.
 - Dependência permitida: controller → service → repository.
 - Autenticação por **sessão em cookie HttpOnly** (Spring Security). Sem JWT e sem token em `localStorage`.
 - Proteção CSRF por cookie `XSRF-TOKEN` e header `X-XSRF-TOKEN`.
